@@ -35,6 +35,9 @@ export const moneySchema = z
 const blankToNull = (value: unknown) =>
   typeof value === 'string' && value.trim() === '' ? null : value
 
+const blankToUndefined = (value: unknown) =>
+  typeof value === 'string' && value.trim() === '' ? undefined : value
+
 export const optionalText = (max: number) =>
   z.preprocess(
     blankToNull,
@@ -296,13 +299,13 @@ export const reportQuerySchema = z.object({
 })
 
 export const listQuerySchema = paginationSchema.extend({
-  status: z.string().optional(),
-  archived: z.enum(['false', 'true', 'all']).optional(),
-  from: dateSchema.optional(),
-  to: dateSchema.optional(),
-  pending: z.enum(['0', '1']).optional(),
-  when: z.enum(['upcoming', 'past', 'all']).optional(),
-  month: z.string().regex(/^\d{4}-\d{2}$/).optional(),
+  status: z.preprocess(blankToUndefined, z.string().optional()),
+  archived: z.preprocess(blankToUndefined, z.enum(['false', 'true', 'all']).optional()),
+  from: z.preprocess(blankToUndefined, dateSchema.optional()),
+  to: z.preprocess(blankToUndefined, dateSchema.optional()),
+  pending: z.preprocess(blankToUndefined, z.enum(['0', '1']).optional()),
+  when: z.preprocess(blankToUndefined, z.enum(['upcoming', 'past', 'all']).optional()),
+  month: z.preprocess(blankToUndefined, z.string().regex(/^\d{4}-\d{2}$/).optional()),
 })
 
 export type LoginInput = z.infer<typeof loginSchema>

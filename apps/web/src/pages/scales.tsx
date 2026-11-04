@@ -26,10 +26,13 @@ export function ScalesPage() {
   const page = Number(params.get('page') ?? 1)
   const query = useQuery({
     queryKey: ['celebrations', q, status, when, pending, page],
-    queryFn: () =>
-      api<Paginated<CelebrationSummary>>(
-        `/api/celebrations?q=${encodeURIComponent(q)}&status=${status}&when=${when}&pending=${pending}&page=${page}&pageSize=20`,
-      ),
+    queryFn: () => {
+      const search = new URLSearchParams({ when, page: String(page), pageSize: '20' })
+      if (q) search.set('q', q)
+      if (status) search.set('status', status)
+      if (pending) search.set('pending', pending)
+      return api<Paginated<CelebrationSummary>>(`/api/celebrations?${search}`)
+    },
   })
   function update(next: Record<string, string>) {
     const merged = new URLSearchParams(params)
