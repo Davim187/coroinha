@@ -1,0 +1,69 @@
+import { Children, cloneElement, isValidElement, useId, type ReactElement, type ReactNode } from 'react'
+import { cn } from '@/lib/utils'
+
+/** Rótulo, controle, dica e erro. Liga o rótulo e a mensagem ao controle filho. */
+export function Field({
+  label,
+  error,
+  hint,
+  children,
+  className,
+  optional,
+}: {
+  label: ReactNode
+  error?: string
+  hint?: ReactNode
+  children: ReactNode
+  className?: string
+  optional?: boolean
+}) {
+  const id = useId()
+  const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined
+  const child = Children.only(children)
+  const control = isValidElement(child)
+    ? cloneElement(child as ReactElement<Record<string, unknown>>, {
+        id,
+        'aria-invalid': error ? true : undefined,
+        'aria-describedby': describedBy,
+      })
+    : child
+  return (
+    <div className={cn('grid content-start gap-1.5', className)}>
+      <label htmlFor={id} className="flex items-baseline justify-between gap-2 text-[13px] font-medium text-ink-2">
+        {label}
+        {optional ? <span className="text-xs font-normal text-muted">opcional</span> : null}
+      </label>
+      {control}
+      {error ? (
+        <p id={`${id}-error`} className="text-xs text-danger">
+          {error}
+        </p>
+      ) : hint ? (
+        <p id={`${id}-hint`} className="text-xs text-muted">
+          {hint}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
+/** Bloco de formulário com título à esquerda e campos à direita em telas largas. */
+export function FormSection({ title, description, children, className }: { title: string; description?: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <section className={cn('grid gap-5 border-b border-line py-7 first:pt-0 last:border-0 lg:grid-cols-[240px_1fr] lg:gap-10', className)}>
+      <div>
+        <h2 className="text-[15px] font-semibold text-ink">{title}</h2>
+        {description ? <p className="mt-1 text-sm text-muted">{description}</p> : null}
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">{children}</div>
+    </section>
+  )
+}
+
+export function FormActions({ children }: { children: ReactNode }) {
+  return (
+    <div className="sticky bottom-0 z-10 -mx-4 mt-2 flex justify-end gap-2 border-t border-line bg-bg/85 px-4 py-3 backdrop-blur lg:-mx-10 lg:px-10">
+      {children}
+    </div>
+  )
+}

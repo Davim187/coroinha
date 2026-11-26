@@ -13,3 +13,5 @@ apps/api/src/generated
 *.tsbuildinfo
 .DS_Store
 Thumbs.db
+.playwright-mcp
+*.xlsx

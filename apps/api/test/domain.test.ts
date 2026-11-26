@@ -1,47 +1,81 @@
+import { formatRanges, parseBookNumbers, parseRanges } from '@coroinha/contracts'
 import { describe, expect, it } from 'vitest'
 import {
-  assertBlockQuantities,
-  deriveBlockStatus,
+  assertRanges,
+  bookBounds,
+  computeRaffle,
   frequencyWarning,
   overlaps,
-  assignSeries,
-  buildAccountability,
-  assertPickupFits,
-  compareMiniBlockLabels,
-  nextMiniBlockNumber,
-  planMiniBlockQuantities,
-  reassembleBlocks,
   summarizeFundraising,
-  summarizeRaffle,
-} from '../src/domain'
+} from '../src/domain/index'
 
-describe('regras de rifa e arrecadação', () => {
-  it('impede quantidade negativa e venda acima do bloco', () => {
-    expect(() =>
-      assertBlockQuantities(
-        { quantity: 10, soldQuantity: 8, unsoldQuantity: 3, unsoldReturned: false, amountReceived: '0.00' },
-        '2.00',
-      ),
-    ).toThrow(/não pode superar/)
-    expect(() =>
-      assertBlockQuantities(
-        { quantity: 10, soldQuantity: -1, unsoldQuantity: 0, unsoldReturned: false, amountReceived: '0.00' },
-        '2.00',
-      ),
-    ).toThrow(/negativ/)
+describe('rifa no formato da planilha', () => {
+  it('lê as faixas como são escritas na planilha', () => {
+    expect(parseRanges('0741–0744').ranges).toEqual([{ start: 741, end: 744 }])
+    expect(parseRanges('0860, 0721–0723').ranges).toEqual([{ start: 860, end: 860 }, { start: 721, end: 723 }])
+    expect(parseRanges('0852–0855/0792–0795').ranges).toEqual([{ start: 852, end: 855 }, { start: 792, end: 795 }])
+    expect(parseRanges('0768-0771').ranges).toEqual([{ start: 768, end: 771 }])
+    expect(parseRanges('0736 e 0788').ranges).toHaveLength(2)
+    expect(parseRanges('abc').error).toMatch(/Não entendi/)
+    expect(parseRanges('0744–0741').error).toMatch(/invertida/)
+    expect(formatRanges([{ start: 860, end: 860 }, { start: 721, end: 723 }])).toBe('0860, 0721–0723')
   })
 
-  it('calcula disponíveis, pendência e participantes únicos', () => {
-    const summary = summarizeRaffle(100, '2.50', '200.00', [
-      { quantity: 40, soldQuantity: 30, unsoldQuantity: 10, unsoldReturned: false, amountReceived: '50.00', status: 'PARTIAL' },
-      { quantity: 20, soldQuantity: 20, unsoldQuantity: 0, unsoldReturned: true, amountReceived: '50.00', status: 'RETURNED' },
-    ])
-    expect(summary.distributed).toBe(60)
-    expect(summary.available).toBe(40)
-    expect(summary.sold).toBe(50)
-    expect(summary.pendingAmount).toBe('25.00')
-    expect(summary.receivedAmount).toBe('100.00')
+  it('numera os blocos de 20 e expande intervalos de blocos', () => {
+    expect(bookBounds(37, 20)).toEqual({ firstNumber: 721, lastNumber: 740 })
+    expect(bookBounds(65, 20)).toEqual({ firstNumber: 1281, lastNumber: 1300 })
+    expect(parseBookNumbers('37-43, 63-65').numbers).toEqual([37, 38, 39, 40, 41, 42, 43, 63, 64, 65])
+    expect(parseBookNumbers('37-x').error).toMatch(/Não entendi/)
+  })
 
+  it('recusa cartelas fora dos blocos ou já entregues a outra pessoa', () => {
+    const books = [bookBounds(37, 20), bookBounds(38, 20)]
+    expect(() => assertRanges([{ start: 720, end: 723 }], books, [])).toThrow(/0720 não pertence/)
+    expect(() => assertRanges([{ start: 741, end: 744 }], books, [{ name: 'Ana', ranges: [{ start: 744, end: 747 }] }])).toThrow(/com Ana/)
+    expect(() => assertRanges([{ start: 741, end: 744 }, { start: 743, end: 745 }], books, [])).toThrow(/se repetem/)
+    expect(() => assertRanges([{ start: 760, end: 763 }], [...books, bookBounds(39, 20)], [])).not.toThrow()
+  })
+
+  it('faz as contas por bloco e o resumo como a planilha', () => {
+    const result = computeRaffle({
+      unitPrice: '10.00',
+      goalAmount: null,
+      books: [
+        { id: 'b37', number: 37, ...bookBounds(37, 20), delivered: false },
+        { id: 'b39', number: 39, ...bookBounds(39, 20), delivered: true },
+      ],
+      participants: [
+        { id: 'a', name: 'Ana', settled: true, lost: false, amountPix: '40', amountCash: '0', ranges: [{ start: 721, end: 724 }] },
+        { id: 'b', name: 'Bia', settled: false, lost: false, amountPix: '0', amountCash: '0', ranges: [{ start: 725, end: 728 }] },
+        { id: 'c', name: 'Caio', settled: true, lost: true, amountPix: '0', amountCash: '0', ranges: [{ start: 761, end: 780 }] },
+        { id: 'd', name: 'Davi', settled: false, lost: false, amountPix: '0', amountCash: '0', ranges: [] },
+        { id: 'e', name: 'Eva', settled: true, lost: false, amountPix: '30', amountCash: '10', ranges: [{ start: 729, end: 740 }] },
+      ],
+    })
+    const [b37, b39] = result.books
+    expect(b37).toMatchObject({ distributed: 20, settled: 16, missing: 4, status: 'PENDING', expectedAmount: '160.00' })
+    expect(b37?.pendingRanges).toEqual([{ start: 725, end: 728 }])
+    expect(b39).toMatchObject({ distributed: 20, settled: 20, status: 'DELIVERED', expectedAmount: '200.00' })
+    expect(result.summary).toMatchObject({
+      participants: 5,
+      received: 4,
+      notReceived: 1,
+      ticketsDistributed: 40,
+      settledParticipants: 3,
+      pendingParticipants: 1,
+      lostParticipants: 1,
+      amountPix: '70.00',
+      amountCash: '10.00',
+      amountTotal: '80.00',
+      deliveredAmount: '200.00',
+    })
+    expect(result.participants.find((item) => item.id === 'e')?.books).toEqual([37])
+    expect(result.participants.find((item) => item.id === 'c')?.expectedAmount).toBe('0.00')
+  })
+})
+
+describe('arrecadação e escalas', () => {
+  it('soma o saldo da arrecadação', () => {
     const fundraising = summarizeFundraising(
       [
         { type: 'INCOME', amount: '80.00' },
@@ -53,78 +87,6 @@ describe('regras de rifa e arrecadação', () => {
     )
     expect(fundraising.balance).toBe('84.50')
     expect(fundraising.participantCount).toBe(2)
-    expect(deriveBlockStatus(
-      { quantity: 10, soldQuantity: 10, unsoldQuantity: 0, unsoldReturned: false, amountReceived: '20.00' },
-      '2.00',
-    )).toBe('SETTLED')
-  })
-
-  it('desfaz blocos de 10 em miniblocos e reúne de novo', () => {
-    expect(planMiniBlockQuantities(3, 10).quantities).toEqual([10, 10, 10])
-    expect(planMiniBlockQuantities(1, 4)).toEqual({ totalNumbers: 10, quantities: [4, 4, 2] })
-
-    const joined = reassembleBlocks(
-      [
-        { quantity: 4, soldQuantity: 4, unsoldQuantity: 0, unsoldReturned: false, amountReceived: '8.00' },
-        { quantity: 4, soldQuantity: 2, unsoldQuantity: 2, unsoldReturned: false, amountReceived: '4.00' },
-        { quantity: 2, soldQuantity: 0, unsoldQuantity: 0, unsoldReturned: false, amountReceived: '0.00' },
-      ],
-      1,
-      '2.00',
-    )
-    expect(joined).toHaveLength(1)
-    expect(assignSeries([4, 4, 2], 101)).toEqual([
-      { startNumber: 101, endNumber: 104, originalBlockStart: 1, originalBlockEnd: 1 },
-      { startNumber: 105, endNumber: 108, originalBlockStart: 1, originalBlockEnd: 1 },
-      { startNumber: 109, endNumber: 110, originalBlockStart: 1, originalBlockEnd: 1 },
-    ])
-    expect(assignSeries([4, 4, 4], 1)[2]).toEqual({
-      startNumber: 9,
-      endNumber: 12,
-      originalBlockStart: 1,
-      originalBlockEnd: 2,
-    })
-    expect(assignSeries([4, 4, 4], 161, 60)).toEqual([
-      { startNumber: 161, endNumber: 164, originalBlockStart: 60, originalBlockEnd: 60 },
-      { startNumber: 165, endNumber: 168, originalBlockStart: 60, originalBlockEnd: 60 },
-      { startNumber: 169, endNumber: 172, originalBlockStart: 60, originalBlockEnd: 61 },
-    ])
-    expect(['Minibloco 02', 'Minibloco 10', 'Minibloco 01'].sort(compareMiniBlockLabels)).toEqual(['Minibloco 01', 'Minibloco 02', 'Minibloco 10'])
-    expect(nextMiniBlockNumber(['Minibloco 01', 'Minibloco 15'])).toBe(16)
-    expect(() => assertPickupFits([{ blockCount: 6, firstNumber: 161, firstBlock: 60 }], { blockCount: 1, firstNumber: 200, firstBlock: 64 })).toThrow(/cruzam blocos/)
-    expect(() => assertPickupFits([{ blockCount: 6, firstNumber: 161, firstBlock: 60 }], { blockCount: 1, firstNumber: 161, firstBlock: 70 })).toThrow(/cruza números/)
-    expect(reassembleBlocks(
-      [{ quantity: 10, soldQuantity: 0, unsoldQuantity: 0, unsoldReturned: false, amountReceived: '0.00' }],
-      1,
-      '2.00',
-      161,
-      60,
-    )[0]).toMatchObject({ label: 'Bloco 60', blockNumber: 60, startNumber: 161, endNumber: 170 })
-
-    const account = buildAccountability(
-      [
-        { coroinhaId: 'ana', participantName: 'Ana', label: 'Minibloco 01', startNumber: 1, endNumber: 4, quantity: 4, soldQuantity: 2, unsoldQuantity: 1, amountReceived: '3.00' },
-        { coroinhaId: 'ana', participantName: 'Ana', label: 'Minibloco 02', startNumber: 5, endNumber: 8, quantity: 4, soldQuantity: 1, unsoldQuantity: 0, amountReceived: '2.00' },
-        { coroinhaId: null, participantName: 'A distribuir', label: 'Minibloco 03', startNumber: 9, endNumber: 10, quantity: 2, soldQuantity: 0, unsoldQuantity: 0, amountReceived: '0.00' },
-      ],
-      '2.00',
-    )
-    expect(account.lines[0]).toMatchObject({ name: 'Ana', soldQuantity: 3, expectedAmount: '6.00', receivedAmount: '5.00', pendingAmount: '1.00' })
-    expect(account.lines[1]?.name).toBe('Sem coroinha')
-    expect(account.pendingAmount).toBe('1.00')
-
-    expect(joined[0]).toMatchObject({
-      label: 'Bloco 1',
-      blockNumber: 1,
-      startNumber: 1,
-      endNumber: 10,
-      quantity: 10,
-      soldQuantity: 6,
-      unsoldQuantity: 2,
-      amountReceived: '12.00',
-      pendingAmount: '0.00',
-      status: 'PARTIAL',
-    })
   })
 
   it('alerta concentração e conflito de horário', () => {

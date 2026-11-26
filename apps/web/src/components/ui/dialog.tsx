@@ -1,12 +1,34 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog'
-import type { ReactNode } from 'react'
 import { X } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
 export const Dialog = DialogPrimitive.Root
 export const DialogTrigger = DialogPrimitive.Trigger
 export const DialogClose = DialogPrimitive.Close
 
+function Header({ title, description }: { title: ReactNode; description?: ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <DialogPrimitive.Title className="font-display text-[22px] leading-tight text-ink">{title}</DialogPrimitive.Title>
+      {description ? (
+        <DialogPrimitive.Description className="mt-1 text-sm text-muted">{description}</DialogPrimitive.Description>
+      ) : (
+        <DialogPrimitive.Description className="sr-only">{title}</DialogPrimitive.Description>
+      )}
+    </div>
+  )
+}
+
+const closeButton = (
+  <DialogPrimitive.Close className="-mt-1 -mr-1 grid size-8 shrink-0 place-items-center rounded-lg text-muted transition hover:bg-surface-2 hover:text-ink" aria-label="Fechar">
+    <X className="size-4" />
+  </DialogPrimitive.Close>
+)
+
+const overlay = <DialogPrimitive.Overlay className="fixed inset-0 z-40 animate-fade bg-[#060b16]/45 backdrop-blur-[2px]" />
+
+/** Modal centralizado, para confirmações e decisões curtas. */
 export function DialogContent({
   className,
   children,
@@ -15,28 +37,57 @@ export function DialogContent({
 }: {
   className?: string
   children: ReactNode
-  title: string
-  description?: string
+  title: ReactNode
+  description?: ReactNode
 }) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-navy-950/40" />
+      {overlay}
       <DialogPrimitive.Content
         className={cn(
-          'fixed top-1/2 left-1/2 z-50 max-h-[90vh] w-[min(560px,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl bg-white p-6 shadow-xl',
+          'fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[min(520px,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 animate-pop overflow-y-auto rounded-2xl border border-line bg-surface p-6 shadow-lg',
           className,
         )}
       >
-        <div className="mb-4 flex items-start justify-between gap-4">
-          <div>
-            <DialogPrimitive.Title className="font-display text-2xl text-navy-900">{title}</DialogPrimitive.Title>
-            {description ? <DialogPrimitive.Description className="mt-1 text-sm text-muted">{description}</DialogPrimitive.Description> : null}
-          </div>
-          <DialogPrimitive.Close className="rounded-lg p-1 text-muted hover:bg-paper" aria-label="Fechar">
-            <X className="h-4 w-4" />
-          </DialogPrimitive.Close>
+        <div className="mb-5 flex items-start justify-between gap-4">
+          <Header title={title} description={description} />
+          {closeButton}
         </div>
         {children}
+      </DialogPrimitive.Content>
+    </DialogPrimitive.Portal>
+  )
+}
+
+/** Painel lateral, para formulários e edições sem sair da página. */
+export function SheetContent({
+  className,
+  children,
+  title,
+  description,
+  footer,
+}: {
+  className?: string
+  children: ReactNode
+  title: ReactNode
+  description?: ReactNode
+  footer?: ReactNode
+}) {
+  return (
+    <DialogPrimitive.Portal>
+      {overlay}
+      <DialogPrimitive.Content
+        className={cn(
+          'fixed inset-y-0 right-0 z-50 flex w-full max-w-[480px] animate-sheet flex-col border-l border-line bg-surface shadow-lg',
+          className,
+        )}
+      >
+        <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-5">
+          <Header title={title} description={description} />
+          {closeButton}
+        </div>
+        <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
+        {footer ? <div className="flex justify-end gap-2 border-t border-line bg-surface-2/50 px-6 py-3.5">{footer}</div> : null}
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>
   )

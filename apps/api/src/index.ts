@@ -1,7 +1,7 @@
-import { buildApp } from './app'
+import { buildApp } from './app.js'
 import { ensureAdmin, ensureSettings } from './bootstrap.js'
 import { env } from './config.js'
-import { startMonthlyReportJob } from './jobs/monthly-report.js'
+import { startMonthlyReportJob } from './modules/reports/job.js'
 
 const app = await buildApp()
 await ensureSettings(app.prisma)

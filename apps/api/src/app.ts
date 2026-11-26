@@ -5,21 +5,21 @@ import helmet from '@fastify/helmet'
 import jwt from '@fastify/jwt'
 import rateLimit from '@fastify/rate-limit'
 import fastifyStatic from '@fastify/static'
-import { Prisma } from '@prisma/client'
-import { PrismaClient } from '@prisma/client'
+import { Prisma, PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
-import { authenticate } from './auth.js'
 import { env } from './config.js'
-import { ApiError } from './errors.js'
-import { authRoutes } from './routes/auth.js'
-import { coroinhaRoutes } from './routes/coroinhas.js'
-import { dashboardRoutes } from './routes/dashboard.js'
-import { fundraisingRoutes } from './routes/fundraising.js'
-import { meetingRoutes } from './routes/meetings.js'
-import { raffleRoutes } from './routes/raffles.js'
-import { reportRoutes } from './routes/reports.js'
-import { scaleRoutes } from './routes/scales.js'
-import { userRoutes } from './routes/users.js'
+import { ApiError } from './lib/errors.js'
+import { authRoutes } from './modules/auth/routes.js'
+import { authenticate } from './modules/auth/session.js'
+import { celebrationRoutes } from './modules/celebrations/routes.js'
+import { coroinhaRoutes } from './modules/coroinhas/routes.js'
+import { dashboardRoutes } from './modules/dashboard/routes.js'
+import { fundraisingRoutes } from './modules/fundraising/routes.js'
+import { meetingRoutes } from './modules/meetings/routes.js'
+import { raffleRoutes } from './modules/raffles/routes.js'
+import { reportRoutes } from './modules/reports/routes.js'
+import { settingsRoutes } from './modules/settings/routes.js'
+import { userRoutes } from './modules/users/routes.js'
 import './types.js'
 
 export async function buildApp(options?: { logger?: boolean }) {
@@ -81,15 +81,20 @@ export async function buildApp(options?: { logger?: boolean }) {
   })
 
   app.get('/api/health', async () => ({ ok: true }))
-  await authRoutes(app)
-  await userRoutes(app)
-  await coroinhaRoutes(app)
-  await scaleRoutes(app)
-  await raffleRoutes(app)
-  await fundraisingRoutes(app)
-  await meetingRoutes(app)
-  await dashboardRoutes(app)
-  await reportRoutes(app)
+  for (const register of [
+    authRoutes,
+    userRoutes,
+    settingsRoutes,
+    coroinhaRoutes,
+    celebrationRoutes,
+    raffleRoutes,
+    fundraisingRoutes,
+    meetingRoutes,
+    dashboardRoutes,
+    reportRoutes,
+  ]) {
+    await register(app)
+  }
 
   if (env.webDist) {
     await app.register(fastifyStatic, { root: resolve(env.webDist), wildcard: false })

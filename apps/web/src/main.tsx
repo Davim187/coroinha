@@ -1,90 +1,112 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { StrictMode } from 'react'
+import { lazy, StrictMode, Suspense, type ComponentType } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, Navigate, Outlet, RouterProvider } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import { AppShell } from '@/components/shell'
+import { DetailSkeleton } from '@/components/states'
 import { AuthProvider, useAuth } from '@/features/auth'
-import { AccountPage } from '@/pages/account'
-import { AttendancePage } from '@/pages/attendance'
-import { CoroinhaDetailPage, CoroinhaFormPage, CoroinhasPage } from '@/pages/coroinhas'
-import { DashboardPage } from '@/pages/dashboard'
-import { FundraisingDetailPage, FundraisingFormPage, FundraisingPage } from '@/pages/fundraising'
-import { LoginPage } from '@/pages/login'
-import { AgendaPage, MeetingAttendancePage, MeetingDetailPage, MeetingFormPage } from '@/pages/meetings'
-import { PrintScalePage } from '@/pages/print'
-import { RafflesPage, RaffleDetailPage, RaffleFormPage } from '@/pages/raffles'
-import { ReportsPage } from '@/pages/reports'
-import { CelebrationFormPage, ScaleBuilderPage, ScalesPage } from '@/pages/scales'
-import { SettingsPage } from '@/pages/settings'
-import { UsersPage } from '@/pages/users'
-import '@fontsource/source-sans-3/400.css'
-import '@fontsource/source-sans-3/600.css'
-import '@fontsource/source-sans-3/700.css'
+import { applyTheme, useTheme } from '@/lib/theme'
+import '@fontsource-variable/geist'
 import '@fontsource/newsreader/500.css'
 import '@fontsource/newsreader/600.css'
 import './index.css'
 
+applyTheme()
+
 const queryClient = new QueryClient({
-  defaultOptions: { queries: { refetchOnWindowFocus: false, retry: 1, staleTime: 10_000 } },
+  defaultOptions: { queries: { refetchOnWindowFocus: false, retry: 1, staleTime: 15_000 } },
 })
+
+/** Carrega uma página sob demanda a partir do nome exportado. */
+function page<M extends Record<string, ComponentType>>(load: () => Promise<M>, name: keyof M) {
+  const Component = lazy(async () => ({ default: (await load())[name] as ComponentType }))
+  return (
+    <Suspense fallback={<DetailSkeleton />}>
+      <Component />
+    </Suspense>
+  )
+}
+
+const coroinhas = () => import('@/pages/coroinhas')
+const escalas = () => import('@/pages/escalas')
+const rifas = () => import('@/pages/rifas')
+const arrecadacoes = () => import('@/pages/arrecadacoes')
+const agenda = () => import('@/pages/agenda')
+const admin = () => import('@/pages/admin')
+const home = () => import('@/pages/home')
+
+function Splash() {
+  return (
+    <div className="grid min-h-dvh place-items-center">
+      <div className="size-8 animate-spin rounded-full border-2 border-line border-t-accent" aria-label="Carregando" />
+    </div>
+  )
+}
 
 function RequireAuth() {
   const { user, ready } = useAuth()
-  if (!ready) return <div className="grid min-h-screen place-items-center text-sm text-muted">Carregando...</div>
+  if (!ready) return <Splash />
   if (!user) return <Navigate to="/login" replace />
   return <Outlet />
 }
 
 const router = createBrowserRouter([
-  { path: '/login', element: <LoginPage /> },
+  { path: '/login', element: page(home, 'LoginPage') },
   {
     element: <RequireAuth />,
     children: [
-      { path: '/imprimir/escalas/:id', element: <PrintScalePage /> },
+      { path: '/imprimir/escalas/:id', element: page(escalas, 'PrintScalePage') },
       {
         path: '/',
         element: <AppShell />,
         children: [
-      { index: true, element: <DashboardPage /> },
-      { path: 'conta', element: <AccountPage /> },
-      { path: 'coroinhas', element: <CoroinhasPage /> },
-      { path: 'coroinhas/nova', element: <CoroinhaFormPage /> },
-      { path: 'coroinhas/:id', element: <CoroinhaDetailPage /> },
-      { path: 'coroinhas/:id/editar', element: <CoroinhaFormPage /> },
-      { path: 'escalas', element: <ScalesPage /> },
-      { path: 'escalas/nova', element: <CelebrationFormPage /> },
-      { path: 'escalas/:id', element: <ScaleBuilderPage /> },
-      { path: 'escalas/:id/editar', element: <CelebrationFormPage /> },
-      { path: 'escalas/:id/presenca', element: <AttendancePage /> },
-      { path: 'rifas', element: <RafflesPage /> },
-      { path: 'rifas/nova', element: <RaffleFormPage /> },
-      { path: 'rifas/:id', element: <RaffleDetailPage /> },
-      { path: 'rifas/:id/editar', element: <RaffleFormPage /> },
-      { path: 'arrecadacoes', element: <FundraisingPage /> },
-      { path: 'arrecadacoes/nova', element: <FundraisingFormPage /> },
-      { path: 'arrecadacoes/:id', element: <FundraisingDetailPage /> },
-      { path: 'arrecadacoes/:id/editar', element: <FundraisingFormPage /> },
-      { path: 'agenda', element: <AgendaPage /> },
-      { path: 'agenda/nova', element: <MeetingFormPage /> },
-      { path: 'agenda/:id', element: <MeetingDetailPage /> },
-      { path: 'agenda/:id/editar', element: <MeetingFormPage /> },
-      { path: 'agenda/:id/presenca', element: <MeetingAttendancePage /> },
-      { path: 'usuarios', element: <UsersPage /> },
-      { path: 'relatorios', element: <ReportsPage /> },
-      { path: 'configuracoes', element: <SettingsPage /> },
+          { index: true, element: page(home, 'DashboardPage') },
+          { path: 'conta', element: page(home, 'AccountPage') },
+          { path: 'coroinhas', element: page(coroinhas, 'CoroinhasPage') },
+          { path: 'coroinhas/novo', element: page(coroinhas, 'CoroinhaFormPage') },
+          { path: 'coroinhas/nova', element: <Navigate to="/coroinhas/novo" replace /> },
+          { path: 'coroinhas/:id', element: page(coroinhas, 'CoroinhaDetailPage') },
+          { path: 'coroinhas/:id/editar', element: page(coroinhas, 'CoroinhaFormPage') },
+          { path: 'escalas', element: page(escalas, 'ScalesPage') },
+          { path: 'escalas/nova', element: page(escalas, 'CelebrationFormPage') },
+          { path: 'escalas/:id', element: page(escalas, 'ScaleBuilderPage') },
+          { path: 'escalas/:id/editar', element: page(escalas, 'CelebrationFormPage') },
+          { path: 'escalas/:id/presenca', element: page(escalas, 'AttendancePage') },
+          { path: 'rifas', element: page(rifas, 'RafflesPage') },
+          { path: 'rifas/nova', element: page(rifas, 'RaffleFormPage') },
+          { path: 'rifas/:id', element: page(rifas, 'RaffleDetailPage') },
+          { path: 'rifas/:id/editar', element: page(rifas, 'RaffleFormPage') },
+          { path: 'arrecadacoes', element: page(arrecadacoes, 'FundraisingPage') },
+          { path: 'arrecadacoes/nova', element: page(arrecadacoes, 'FundraisingFormPage') },
+          { path: 'arrecadacoes/:id', element: page(arrecadacoes, 'FundraisingDetailPage') },
+          { path: 'arrecadacoes/:id/editar', element: page(arrecadacoes, 'FundraisingFormPage') },
+          { path: 'agenda', element: page(agenda, 'AgendaPage') },
+          { path: 'agenda/nova', element: page(agenda, 'MeetingFormPage') },
+          { path: 'agenda/:id', element: page(agenda, 'MeetingDetailPage') },
+          { path: 'agenda/:id/editar', element: page(agenda, 'MeetingFormPage') },
+          { path: 'agenda/:id/presenca', element: page(agenda, 'MeetingAttendancePage') },
+          { path: 'relatorios', element: page(admin, 'ReportsPage') },
+          { path: 'usuarios', element: page(admin, 'UsersPage') },
+          { path: 'configuracoes', element: page(admin, 'SettingsPage') },
+          { path: '*', element: page(home, 'NotFoundPage') },
         ],
       },
     ],
   },
 ])
 
+function ThemedToaster() {
+  const theme = useTheme()
+  return <Toaster position="bottom-right" theme={theme} closeButton toastOptions={{ className: '!font-sans' }} />
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <RouterProvider router={router} />
-        <Toaster position="top-right" richColors />
+        <ThemedToaster />
       </AuthProvider>
     </QueryClientProvider>
   </StrictMode>,

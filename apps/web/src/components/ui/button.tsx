@@ -1,37 +1,55 @@
 import { Slot } from '@radix-ui/react-slot'
 import { cva, type VariantProps } from 'class-variance-authority'
-import * as React from 'react'
+import { LoaderCircle } from 'lucide-react'
+import type * as React from 'react'
 import { cn } from '@/lib/utils'
 
-const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-700/40 disabled:pointer-events-none disabled:opacity-50',
+export const buttonVariants = cva(
+  'inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-150 active:translate-y-px disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0',
   {
     variants: {
       variant: {
-        default: 'bg-navy-900 text-white shadow-sm hover:bg-navy-800',
-        gold: 'bg-gold-500 text-navy-950 hover:bg-gold-700 hover:text-white',
-        outline: 'border border-line bg-white text-navy-900 hover:bg-gold-100',
-        ghost: 'text-navy-900 hover:bg-navy-900/5',
-        danger: 'bg-red-700 text-white hover:bg-red-800',
+        default: 'bg-brand text-brand-ink shadow-xs hover:bg-brand-hover',
+        accent: 'bg-accent text-white shadow-xs hover:bg-accent-strong dark:text-brand-ink',
+        outline: 'border border-line-strong bg-surface text-ink shadow-xs hover:border-ink/30 hover:bg-surface-2',
+        ghost: 'text-ink-2 hover:bg-surface-2 hover:text-ink',
+        soft: 'bg-surface-2 text-ink hover:bg-surface-3',
+        danger: 'bg-danger text-white shadow-xs hover:brightness-110 dark:text-brand-ink',
+        'danger-ghost': 'text-danger hover:bg-danger-soft',
+        link: 'h-auto px-0 text-ink underline-offset-4 hover:underline',
       },
       size: {
-        default: 'h-10 px-4',
-        sm: 'h-8 rounded-lg px-3 text-xs',
-        lg: 'h-11 px-5',
-        icon: 'h-10 w-10',
+        default: 'h-9 px-3.5',
+        sm: 'h-8 px-2.5 text-[13px]',
+        lg: 'h-11 px-5 text-[15px]',
+        icon: 'size-9',
+        'icon-sm': 'size-8',
       },
     },
     defaultVariants: { variant: 'default', size: 'default' },
   },
 )
 
-export function Button({
-  className,
-  variant,
-  size,
-  asChild = false,
-  ...props
-}: React.ComponentProps<'button'> & VariantProps<typeof buttonVariants> & { asChild?: boolean }) {
+type ButtonProps = React.ComponentProps<'button'> &
+  VariantProps<typeof buttonVariants> & { asChild?: boolean; loading?: boolean }
+
+export function Button({ className, variant, size, asChild = false, loading, disabled, children, ...props }: ButtonProps) {
   const Comp = asChild ? Slot : 'button'
-  return <Comp className={cn(buttonVariants({ variant, size }), className)} {...props} />
+  return (
+    <Comp
+      className={cn(buttonVariants({ variant, size }), className)}
+      disabled={asChild ? undefined : disabled || loading}
+      type={asChild ? undefined : (props.type ?? 'button')}
+      {...props}
+    >
+      {asChild ? (
+        children
+      ) : (
+        <>
+          {loading ? <LoaderCircle className="animate-spin" /> : null}
+          {children}
+        </>
+      )}
+    </Comp>
+  )
 }

@@ -89,16 +89,16 @@ export const createUserSchema = userBodySchema.extend({
 export const coroinhaBodySchema = z
   .object({
     fullName: z.string().trim().min(3, 'Informe o nome completo.').max(160),
-    birthDate: dateSchema,
+    birthDate: z.preprocess(blankToNull, dateSchema.nullable().optional()),
     phone,
     guardianName: optionalText(160),
     guardianPhone: phone,
-    joinedAt: dateSchema,
+    joinedAt: z.preprocess(blankToNull, dateSchema.nullable().optional()),
     notes: optionalText(2000),
     status: z.enum(COROINHA_STATUSES),
   })
   .superRefine((value, context) => {
-    if (value.joinedAt < value.birthDate) {
+    if (value.joinedAt && value.birthDate && value.joinedAt < value.birthDate) {
       context.addIssue({
         code: 'custom',
         path: ['joinedAt'],
@@ -157,12 +157,7 @@ export const meetingAttendanceSchema = z.object({
   markHeld: z.boolean().optional(),
 })
 
-export const raffleBatchSchema = z.object({
-  blockCount: z.number().int().positive('Informe a quantidade de blocos.'),
-  miniBlockSize: z.number().int().min(1, 'O minibloco precisa ter ao menos uma rifa.').max(10, 'O minibloco pode ter no máximo 10 rifas.'),
-  firstNumber: z.number().int().positive('Informe o número em que estes blocos começam.'),
-  firstBlock: z.number().int().positive('Informe o bloco original em que estes blocos começam.'),
-})
+const optionalDate = z.preprocess(blankToNull, dateSchema.nullable().optional())
 
 export const raffleBodySchema = z
   .object({
@@ -170,48 +165,45 @@ export const raffleBodySchema = z
     description: optionalText(2000),
     prize: z.string().trim().min(2, 'Informe o prêmio.').max(200),
     unitPrice: moneySchema,
-    blockCount: z.number().int().positive('Informe a quantidade de blocos.'),
-    miniBlockSize: z.number().int().min(1, 'O minibloco precisa ter ao menos uma rifa.').max(10, 'O minibloco pode ter no máximo 10 rifas.'),
-    firstNumber: z.number().int().positive('Informe o número em que a rifa começa.'),
-    firstBlock: z.number().int().positive('Informe o bloco original em que a rifa começa.'),
-    startsAt: dateSchema,
-    endsAt: dateSchema,
-    drawAt: z.preprocess(blankToNull, dateSchema.nullable().optional()),
+    blockSize: z.number().int().min(1, 'O bloco precisa ter ao menos uma cartela.').max(500),
+    treasurerName: optionalText(120),
+    startsAt: optionalDate,
+    endsAt: optionalDate,
+    drawAt: optionalDate,
     goalAmount: z.preprocess(blankToNull, moneySchema.nullable().optional()),
     notes: optionalText(2000),
     status: z.enum(RAFFLE_STATUSES),
   })
   .superRefine((value, context) => {
-    if (value.endsAt < value.startsAt) {
-      context.addIssue({
-        code: 'custom',
-        path: ['endsAt'],
-        message: 'O encerramento não pode ser anterior ao início.',
-      })
-    }
-    if (value.drawAt && value.drawAt < value.startsAt) {
-      context.addIssue({
-        code: 'custom',
-        path: ['drawAt'],
-        message: 'O sorteio não pode ser anterior ao início.',
-      })
+    if (value.startsAt && value.endsAt && value.endsAt < value.startsAt) {
+      context.addIssue({ code: 'custom', path: ['endsAt'], message: 'O encerramento não pode ser anterior ao início.' })
     }
   })
 
-export const raffleAssignSchema = z.object({
-  coroinhaId: z.string().min(1).nullable(),
+export const raffleBooksSchema = z.object({
+  numbers: z.array(z.number().int().positive()).min(1, 'Informe ao menos um bloco.').max(200),
 })
 
-export const raffleBlockSchema = z.object({
-  label: z.string().trim().min(1, 'Identifique o bloco.').max(40),
+export const raffleBookSchema = z.object({
+  delivered: z.boolean(),
+  deliveredAt: optionalDate,
+  deliveredNote: optionalText(300),
+})
+
+export const raffleRangeSchema = z
+  .object({ start: z.number().int().positive(), end: z.number().int().positive() })
+  .refine((value) => value.end >= value.start, 'A faixa está invertida.')
+
+export const raffleParticipantSchema = z.object({
   coroinhaId: z.string().min(1).nullable().optional(),
-  participantName: z.string().trim().min(3, 'Informe o responsável.').max(160),
-  quantity: z.number().int().positive('Informe a quantidade do bloco.'),
-  soldQuantity: z.number().int().min(0),
-  unsoldQuantity: z.number().int().min(0),
-  amountReceived: moneySchema,
-  notes: optionalText(1000),
-  correctionNote: z.string().trim().max(300).nullable().optional(),
+  name: z.string().trim().min(2, 'Informe o nome.').max(160),
+  dueDate: optionalDate,
+  ranges: z.array(raffleRangeSchema).max(50).default([]),
+  settled: z.boolean().default(false),
+  lost: z.boolean().default(false),
+  amountPix: moneySchema.default('0'),
+  amountCash: moneySchema.default('0'),
+  notes: optionalText(500),
 })
 
 export const fundraisingBodySchema = z
@@ -220,8 +212,8 @@ export const fundraisingBodySchema = z
     description: optionalText(2000),
     category: z.string().trim().min(2, 'Informe a categoria.').max(80),
     startsAt: dateSchema,
-    endsAt: dateSchema.nullable().optional(),
-    goalAmount: moneySchema.nullable().optional(),
+    endsAt: z.preprocess(blankToNull, dateSchema.nullable().optional()),
+    goalAmount: z.preprocess(blankToNull, moneySchema.nullable().optional()),
     notes: optionalText(2000),
     status: z.enum(FUNDRAISING_STATUSES),
   })
@@ -312,7 +304,7 @@ export type LoginInput = z.infer<typeof loginSchema>
 export type CoroinhaBody = z.infer<typeof coroinhaBodySchema>
 export type CelebrationBody = z.infer<typeof celebrationBodySchema>
 export type RaffleBody = z.infer<typeof raffleBodySchema>
-export type RaffleBlockBody = z.infer<typeof raffleBlockSchema>
+export type RaffleParticipantBody = z.infer<typeof raffleParticipantSchema>
 export type FundraisingBody = z.infer<typeof fundraisingBodySchema>
 export type MeetingBody = z.infer<typeof meetingBodySchema>
 export type SettingsBody = z.infer<typeof settingsSchema>

@@ -52,8 +52,9 @@ export type AttendanceStatus = (typeof ATTENDANCE_STATUSES)[number]
 export const RAFFLE_STATUSES = ['DRAFT', 'ACTIVE', 'CLOSED'] as const
 export type RaffleStatus = (typeof RAFFLE_STATUSES)[number]
 
-export const RAFFLE_BLOCK_STATUSES = ['OPEN', 'PARTIAL', 'SETTLED', 'RETURNED'] as const
-export type RaffleBlockStatus = (typeof RAFFLE_BLOCK_STATUSES)[number]
+/** Situação de um bloco físico de cartelas. */
+export const RAFFLE_BOOK_STATUSES = ['EMPTY', 'PENDING', 'READY', 'DELIVERED'] as const
+export type RaffleBookStatus = (typeof RAFFLE_BOOK_STATUSES)[number]
 
 export const FUNDRAISING_STATUSES = ['ONGOING', 'CLOSED'] as const
 export type FundraisingStatus = (typeof FUNDRAISING_STATUSES)[number]
@@ -143,11 +144,11 @@ export const RAFFLE_STATUS_LABELS: Record<RaffleStatus, string> = {
   CLOSED: 'Encerrada',
 }
 
-export const BLOCK_STATUS_LABELS: Record<RaffleBlockStatus, string> = {
-  OPEN: 'Em aberto',
-  PARTIAL: 'Prestação parcial',
-  SETTLED: 'Quitado',
-  RETURNED: 'Devolvido',
+export const BOOK_STATUS_LABELS: Record<RaffleBookStatus, string> = {
+  EMPTY: 'Sem cartelas entregues',
+  PENDING: 'Falta prestar contas',
+  READY: 'Completo – entregar',
+  DELIVERED: 'Entregue ao tesoureiro',
 }
 
 export const FUNDRAISING_STATUS_LABELS: Record<FundraisingStatus, string> = {
@@ -193,11 +194,11 @@ export type AuthUser = {
 export type CoroinhaSummary = {
   id: string
   fullName: string
-  birthDate: string
+  birthDate: string | null
   phone: string | null
   guardianName: string | null
   guardianPhone: string | null
-  joinedAt: string
+  joinedAt: string | null
   status: CoroinhaStatus
   archivedAt: string | null
 }
@@ -221,20 +222,6 @@ export type CelebrationSummary = {
   status: ScaleStatus
   requiredRoles: number
   filledRoles: number
-}
-
-export type RaffleSummary = {
-  distributed: number
-  sold: number
-  unsold: number
-  available: number
-  expectedAmount: string
-  receivedAmount: string
-  pendingAmount: string
-  completionPercent: number
-  goalAmount: string | null
-  goalPercent: number | null
-  openBlocks: number
 }
 
 export type FundraisingTotals = {
@@ -264,13 +251,14 @@ export type CoroinhaDetail = CoroinhaSummary & {
       status: AttendanceStatus
     }[]
     fundraising: { campaignId: string; name: string; date: string; status: FundraisingStatus }[]
-    raffleBlocks: {
+    raffles: {
       campaignId: string
       campaignName: string
-      label: string
+      ranges: string
       quantity: number
-      soldQuantity: number
-      status: RaffleBlockStatus
+      settled: boolean
+      lost: boolean
+      amountTotal: string
     }[]
   }
 }
@@ -290,104 +278,84 @@ export type CelebrationDetail = {
   balanceAlerts: string[]
 }
 
+export type RaffleRangeView = { start: number; end: number }
+
+export type RaffleSummary = {
+  participants: number
+  received: number
+  notReceived: number
+  ticketsTotal: number
+  ticketsDistributed: number
+  settledParticipants: number
+  pendingParticipants: number
+  lostParticipants: number
+  amountPix: string
+  amountCash: string
+  amountTotal: string
+  expectedAmount: string
+  deliveredAmount: string
+  inHandAmount: string
+  goalAmount: string | null
+  goalPercent: number | null
+}
+
 export type RaffleListItem = {
   id: string
   name: string
   prize: string
   status: RaffleStatus
-  startsAt: string
-  endsAt: string
+  startsAt: string | null
+  endsAt: string | null
   summary: RaffleSummary
 }
 
-export type JoinedRaffleBlock = {
-  label: string
-  blockNumber: number
-  startNumber: number
-  endNumber: number
-  quantity: number
-  soldQuantity: number
-  unsoldQuantity: number
-  amountReceived: string
-  pendingAmount: string
-  status: RaffleBlockStatus
+export type RaffleBookView = {
+  id: string
+  number: number
+  firstNumber: number
+  lastNumber: number
+  size: number
+  distributed: number
+  settled: number
+  missing: number
+  pendingRanges: RaffleRangeView[]
+  expectedAmount: string
+  delivered: boolean
+  deliveredAt: string | null
+  deliveredNote: string | null
+  status: RaffleBookStatus
 }
 
-export type RaffleAccountabilityLine = {
+export type RaffleParticipantView = {
+  id: string
   coroinhaId: string | null
   name: string
-  blocks: { label: string; startNumber: number; endNumber: number; quantity: number; soldQuantity: number; unsoldQuantity: number }[]
+  dueDate: string | null
+  ranges: RaffleRangeView[]
+  books: number[]
   quantity: number
-  soldQuantity: number
-  unsoldQuantity: number
+  received: boolean
+  settled: boolean
+  lost: boolean
+  amountPix: string
+  amountCash: string
+  amountTotal: string
   expectedAmount: string
-  receivedAmount: string
-  pendingAmount: string
-}
-
-export type RaffleAccountability = {
-  lines: RaffleAccountabilityLine[]
-  soldQuantity: number
-  unsoldQuantity: number
-  expectedAmount: string
-  receivedAmount: string
-  pendingAmount: string
-}
-
-export type RaffleBatchView = {
-  id: string
-  blockCount: number
-  miniBlockSize: number
-  firstNumber: number
-  firstBlock: number
-  totalNumbers: number
-}
-
-export type PlannedMiniBlock = {
-  label: string
-  quantity: number
-  startNumber: number
-  endNumber: number
-  originalBlockStart: number
-  originalBlockEnd: number
-}
-
-export type RaffleBlockView = {
-  id: string
-  label: string
-  coroinhaId: string | null
-  participantName: string
-  quantity: number
-  startNumber: number
-  endNumber: number
-  originalBlockStart: number
-  originalBlockEnd: number
-  soldQuantity: number
-  unsoldQuantity: number
-  unsoldReturned: boolean
-  amountReceived: string
-  pendingAmount: string
-  status: RaffleBlockStatus
   notes: string | null
-  events: { id: string; action: string; note: string | null; createdAt: string; userName: string }[]
 }
 
-export type RaffleDetail = Omit<RaffleListItem, 'summary'> & {
+export type RaffleEventView = { id: string; subject: string; action: string; note: string | null; createdAt: string; userName: string }
+
+export type RaffleDetail = RaffleListItem & {
   description: string | null
   unitPrice: string
-  blockCount: number
-  miniBlockSize: number
-  firstNumber: number
-  firstBlock: number
-  totalNumbers: number
+  blockSize: number
+  treasurerName: string | null
   drawAt: string | null
   notes: string | null
-  summary: RaffleSummary
-  batches: RaffleBatchView[]
-  blocks: RaffleBlockView[]
-  plannedMiniBlocks: PlannedMiniBlock[]
-  joinedBlocks: JoinedRaffleBlock[]
-  accountability: RaffleAccountability
+  books: RaffleBookView[]
+  participants: RaffleParticipantView[]
+  events: RaffleEventView[]
 }
 
 export type FundraisingListItem = {
@@ -460,8 +428,10 @@ export type DashboardData = {
   upcomingCelebrations: CelebrationSummary[]
   pendingRoles: number
   attendancePending: number
+  attendanceQueue: CelebrationSummary[]
   rafflesActive: number | null
   raffleReceived: string | null
+  rafflePendingParticipants: number | null
   fundraisingBalance: string | null
   fundraisingParticipants: number | null
   upcomingMeetings: MeetingSummary[]
@@ -502,4 +472,59 @@ export function hasPermission(
 export function effectivePermissions(role: UserRole, permissions: readonly string[]): Permission[] {
   if (role === 'ADMIN') return [...PERMISSIONS]
   return permissions.filter(isPermission)
+}
+
+const DASHES = /[\u2012-\u2015\u2212-]/
+
+/**
+ * Lê faixas de cartelas escritas à mão: "0741–0744", "0860, 0721–0723",
+ * "0852–0855/0792–0795", "0768-0771", "0860". Devolve as faixas na ordem digitada,
+ * ou uma mensagem de erro.
+ */
+export function parseRanges(text: string): { ranges: RaffleRangeView[]; error: string | null } {
+  const parts = text
+    .split(/[,;/]|\s+e\s+/i)
+    .map((part) => part.trim())
+    .filter(Boolean)
+  const ranges: RaffleRangeView[] = []
+  for (const part of parts) {
+    const [left, right, ...rest] = part.split(DASHES).map((piece) => piece.trim())
+    if (rest.length || !left || !/^\d+$/.test(left) || (right !== undefined && !/^\d+$/.test(right))) {
+      return { ranges: [], error: `Não entendi "${part}". Use, por exemplo, 0741–0744 ou 0860.` }
+    }
+    const start = Number(left)
+    const end = right === undefined ? start : Number(right)
+    if (start < 1 || end < start) return { ranges: [], error: `A faixa "${part}" está invertida ou começa em zero.` }
+    ranges.push({ start, end })
+  }
+  return { ranges, error: null }
+}
+
+export function rangeSize(range: RaffleRangeView) {
+  return range.end - range.start + 1
+}
+
+/** Faixas no formato da planilha, com 4 dígitos: "0741–0744, 0860". */
+export function formatRanges(ranges: RaffleRangeView[], digits = 4) {
+  const pad = (value: number) => String(value).padStart(digits, '0')
+  return ranges.map((range) => (range.start === range.end ? pad(range.start) : `${pad(range.start)}–${pad(range.end)}`)).join(', ')
+}
+
+/** Número do bloco físico de uma cartela (bloco 37 = cartelas 721 a 740 com blocos de 20). */
+export function bookOf(number: number, blockSize: number) {
+  return Math.ceil(number / blockSize)
+}
+
+/** Lê "37-43, 63-65" ou "37, 38" como números de bloco, em ordem. */
+export function parseBookNumbers(text: string): { numbers: number[]; error: string | null } {
+  const numbers = new Set<number>()
+  for (const part of text.split(/[,;\s]+/).filter(Boolean)) {
+    const match = part.match(/^(\d+)(?:[-\u2013](\d+))?$/)
+    if (!match) return { numbers: [], error: `Não entendi "${part}". Use, por exemplo, 37-43, 63.` }
+    const start = Number(match[1])
+    const end = match[2] ? Number(match[2]) : start
+    if (start < 1 || end < start || end - start > 200) return { numbers: [], error: `Intervalo inválido: "${part}".` }
+    for (let value = start; value <= end; value += 1) numbers.add(value)
+  }
+  return { numbers: [...numbers].sort((left, right) => left - right), error: null }
 }

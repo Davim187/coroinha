@@ -5,11 +5,13 @@ import EmbeddedPostgres from 'embedded-postgres'
 const dataDir = path.resolve('.data/postgres')
 mkdirSync(dataDir, { recursive: true })
 
+const port = Number(process.env.PGPORT ?? 5433)
+
 const postgres = new EmbeddedPostgres({
   databaseDir: dataDir,
   user: 'coroinha',
   password: 'coroinha',
-  port: 5433,
+  port,
   persistent: true,
   initdbFlags: ['--encoding=UTF8', '--locale=C'],
 })
@@ -30,7 +32,7 @@ for (const name of ['coroinha', 'coroinha_test']) {
   }
 }
 
-console.log('PostgreSQL local disponível em postgresql://coroinha:coroinha@127.0.0.1:5433/coroinha')
+console.log(`PostgreSQL local disponível em postgresql://coroinha:coroinha@127.0.0.1:${port}/coroinha`)
 
 const stop = async () => {
   await postgres.stop()

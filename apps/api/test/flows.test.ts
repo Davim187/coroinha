@@ -2,7 +2,7 @@ import { DEFAULT_PERMISSIONS, LITURGICAL_ROLES } from '@coroinha/contracts'
 import { PrismaClient } from '@prisma/client'
 import type { FastifyInstance } from 'fastify'
 import { afterEach, describe, expect, it } from 'vitest'
-import { hashPassword } from '../src/auth'
+import { hashPassword } from '../src/modules/auth/session'
 import { buildApp } from '../src/app'
 
 const prisma = new PrismaClient()
@@ -140,39 +140,26 @@ describe('fluxos integrados', () => {
       method: 'POST',
       url: '/api/raffles',
       headers,
-      payload: {
-        name: 'Rifa da páscoa',
-        prize: 'Cesta',
-        unitPrice: '2,50',
-        blockCount: 3,
-        miniBlockSize: 10,
-        firstNumber: 21,
-        firstBlock: 1,
-        startsAt: '2026-03-01',
-        endsAt: '2026-03-20',
-        status: 'ACTIVE',
-      },
+      payload: { name: 'Rifa da páscoa', prize: 'Cesta', unitPrice: '10,00', blockSize: 20, status: 'ACTIVE' },
     })
-    const overflow = await app.inject({
+    expect(raffle.statusCode).toBe(200)
+    await app.inject({ method: 'POST', url: `/api/raffles/${raffle.json().id}/books`, headers, payload: { numbers: [37] } })
+    const outside = await app.inject({
       method: 'POST',
-      url: `/api/raffles/${raffle.json().id}/blocks`,
+      url: `/api/raffles/${raffle.json().id}/participants`,
       headers,
-      payload: { label: 'A', participantName: 'Carla Mendes', coroinhaId: person.json().id, quantity: 40, soldQuantity: 0, unsoldQuantity: 0, amountReceived: '0' },
+      payload: { coroinhaId: person.json().id, name: 'Carla', ranges: [{ start: 700, end: 703 }] },
     })
-    expect(overflow.statusCode).toBe(422)
-    const block = await app.inject({
+    expect(outside.statusCode).toBe(422)
+    const holder = await app.inject({
       method: 'POST',
-      url: `/api/raffles/${raffle.json().id}/blocks`,
+      url: `/api/raffles/${raffle.json().id}/participants`,
       headers,
-      payload: { label: 'A', participantName: 'Carla Mendes', coroinhaId: person.json().id, quantity: 10, soldQuantity: 10, unsoldQuantity: 0, amountReceived: '20,00' },
+      payload: { coroinhaId: person.json().id, name: 'Carla', ranges: [{ start: 721, end: 724 }], settled: true, amountPix: '40' },
     })
-    expect(block.json().summary.available).toBe(20)
-    expect(block.json().joinedBlocks).toHaveLength(3)
-    expect(block.json().joinedBlocks[0].soldQuantity).toBe(10)
-    expect(block.json().joinedBlocks[0].startNumber).toBe(21)
-    expect(block.json().blocks[0].startNumber).toBe(21)
-    expect(block.json().blocks[0].endNumber).toBe(30)
-    expect(block.json().summary.pendingAmount).toBe('5.00')
+    expect(holder.json().summary.amountTotal).toBe('40.00')
+    expect(holder.json().books[0].settled).toBe(4)
+    expect(holder.json().participants[0].name).toBe('Carla Mendes')
     const campaign = await app.inject({
       method: 'POST',
       url: '/api/fundraisings',

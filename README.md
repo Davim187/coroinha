@@ -25,6 +25,22 @@ Sistema web para a coordenação da pastoral de coroinhas. Reúne cadastro, esca
 8. Usuários, perfis e permissões.
 9. Relatórios e configurações.
 
+## Estrutura
+
+```
+apps/api/src
+  lib/          erros, http, auditoria, guard de rotas, PDF, e-mail
+  domain/       regras puras (datas, dinheiro, rifas, escalas, arrecadações)
+  modules/      uma pasta por área: routes.ts e, quando preciso, service.ts
+apps/web/src
+  components/   design system (ui/), shell, busca rápida, planilha de presença
+  pages/        uma pasta por área, carregada sob demanda
+packages/       contratos e validadores compartilhados
+prisma/         schema e migrações
+```
+
+Cada rota da API declara a permissão no `guard(...)`, que entrega usuário, parâmetros, leitura validada do corpo e auditoria.
+
 ## Perfis
 
 - **Administrador:** acesso total, usuários, permissões e configurações.
@@ -75,7 +91,7 @@ Se o Docker não estiver disponível, um PostgreSQL portátil pode ser iniciado 
 pnpm db:local
 ```
 
-Esse comando sobe o PostgreSQL na porta **5433**. Ajuste `DATABASE_URL` para `postgresql://coroinha:coroinha@127.0.0.1:5433/coroinha`. Deixe o comando aberto e, em outro terminal, execute as migrações, o seed e o desenvolvimento.
+Esse comando sobe o PostgreSQL na porta **5433** (ou na porta de `PGPORT`). Ajuste `DATABASE_URL` para `postgresql://coroinha:coroinha@127.0.0.1:5433/coroinha`. Deixe o comando aberto e, em outro terminal, execute as migrações, o seed e o desenvolvimento.
 
 ## Uso
 
@@ -110,6 +126,16 @@ docker compose --env-file .env.production -f docker-compose.prod.yml up -d --bui
 O `.env.production` fica só no servidor. `DATABASE_URL` aponta para `www-postgres-1`, no banco `coroinha`. Use `COOKIE_SECURE=true` atrás de HTTPS. Em HTTP local, mantenha `false`.
 
 O compose da raiz, com o serviço `db`, é apenas para desenvolvimento nesta máquina.
+
+### Migração da refatoração (novembro de 2026)
+
+A migração `20261125120000_celebration_scale_merge` funde a escala na celebração e tira da rifa os campos que repetiam o primeiro lote. Os dados são copiados antes de qualquer remoção, e a migração aborta se encontrar uma rifa cujo total não bata com a soma dos lotes.
+
+Antes de aplicar em produção, faça backup do banco:
+
+```bash
+docker exec www-postgres-1 pg_dump -U <usuario> -Fc coroinha > coroinha-antes-da-refatoracao.dump
+```
 
 ## Segurança e privacidade
 

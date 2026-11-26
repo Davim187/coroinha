@@ -10,7 +10,8 @@ export default defineConfig({
     setupFiles: ['./test/setup.ts'],
     env: {
       NODE_ENV: 'test',
-      DATABASE_URL: 'postgresql://coroinha:coroinha@127.0.0.1:5433/coroinha_test',
+      DATABASE_URL:
+        process.env.TEST_DATABASE_URL ?? 'postgresql://coroinha:coroinha@127.0.0.1:5433/coroinha_test',
       JWT_ACCESS_SECRET: 'test-access-secret-32-characters',
       JWT_REFRESH_SECRET: 'test-refresh-secret-32-characters',
       WEB_ORIGIN: 'http://localhost:5173',

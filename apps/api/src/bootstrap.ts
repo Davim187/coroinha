@@ -1,6 +1,6 @@
 import { DEFAULT_PERMISSIONS } from '@coroinha/contracts'
 import type { PrismaClient } from '@prisma/client'
-import { hashPassword } from './auth.js'
+import { hashPassword } from './modules/auth/session.js'
 import { env } from './config.js'
 
 function initialAdminPasswordAccepted(password: string) {
