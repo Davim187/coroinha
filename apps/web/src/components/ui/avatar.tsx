@@ -1,11 +1,12 @@
 import { cn } from '@/lib/utils'
 
+/* Tons tirados dos paramentos: bordô, dourado, verde litúrgico, roxo do advento e marfim. */
 const palettes = [
-  'bg-[#e7ecf5] text-[#0e2546] dark:bg-[#1d2a42] dark:text-[#c9d6ee]',
-  'bg-[#f6efdf] text-[#7a5d22] dark:bg-[#2a2618] dark:text-[#e2c587]',
-  'bg-[#e3f0ec] text-[#1f5e48] dark:bg-[#132c26] dark:text-[#8fd3b6]',
-  'bg-[#f2e6ea] text-[#7a2f45] dark:bg-[#2e1a21] dark:text-[#e6a7b8]',
-  'bg-[#e9e7f4] text-[#3d3478] dark:bg-[#211e38] dark:text-[#b9b2ec]',
+  'bg-[#f6e3df] text-[#7b1626] dark:bg-[#3b1920] dark:text-[#f0b9b5]',
+  'bg-[#f6e9d0] text-[#7a5718] dark:bg-[#3a2a17] dark:text-[#e8c787]',
+  'bg-[#e4efe2] text-[#2f6b40] dark:bg-[#16291c] dark:text-[#9fd6ae]',
+  'bg-[#ece3f0] text-[#5b2a6e] dark:bg-[#2a1932] dark:text-[#d2b3e0]',
+  'bg-[#efe3d1] text-[#5c3036] dark:bg-[#3a2229] dark:text-[#dcc8b6]',
 ]
 
 export function initials(name: string) {
@@ -25,7 +26,7 @@ export function Avatar({ name, className }: { name: string; className?: string }
   return (
     <span
       aria-hidden
-      className={cn('inline-grid size-9 shrink-0 place-items-center rounded-[10px] text-[13px] font-semibold', palettes[hash(name) % palettes.length], className)}
+      className={cn('inline-grid size-9 shrink-0 place-items-center rounded-full text-[13px] font-bold', palettes[hash(name) % palettes.length], className)}
     >
       {initials(name)}
     </span>

@@ -15,3 +15,7 @@ apps/api/src/generated
 Thumbs.db
 .playwright-mcp
 *.xlsx
+
+# Capturas e cache locais do Impeccable
+**/.impeccable/review/
+**/.impeccable/hook.cache.json

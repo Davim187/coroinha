@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient, type QueryKey } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { ApiError } from './api'
+import { tarcisioReact } from './tarcisio'
 
 export function errorMessage(error: unknown, fallback = 'Não foi possível concluir a ação.') {
   return error instanceof ApiError ? error.message : fallback
@@ -24,9 +25,13 @@ export function useAction<TInput = void, TResult = unknown>(
     onSuccess: async (result, input) => {
       await Promise.all((options.invalidate ?? []).map((queryKey) => client.invalidateQueries({ queryKey })))
       if (options.success) toast.success(typeof options.success === 'function' ? options.success(result) : options.success)
+      if (options.success) tarcisioReact('celebrate')
       await options.onSuccess?.(result, input)
     },
-    onError: (error) => toast.error(errorMessage(error, options.error)),
+    onError: (error) => {
+      toast.error(errorMessage(error, options.error))
+      tarcisioReact('worry')
+    },
   })
 }
 

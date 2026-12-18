@@ -3,6 +3,7 @@ import {
   CalendarDays,
   ChartColumnBig,
   Church,
+  ClipboardList,
   HandCoins,
   House,
   Settings2,
@@ -31,6 +32,7 @@ export const navigation: { label?: string; items: NavItem[] }[] = [
       { to: '/coroinhas', label: 'Coroinhas', icon: UsersRound, permission: 'coroinhas.read', keywords: 'cadastro pessoas' },
       { to: '/escalas', label: 'Escalas', icon: Church, permission: 'scales.read', keywords: 'missas celebrações funções presença' },
       { to: '/agenda', label: 'Agenda', icon: CalendarDays, permission: 'meetings.read', keywords: 'reuniões calendário' },
+      { to: '/formularios', label: 'Formulários', icon: ClipboardList, permission: 'forms.read', keywords: 'inscrição cadastro respostas link contribuição' },
     ],
   },
   {
@@ -54,6 +56,7 @@ export const quickActions: NavItem[] = [
   { to: '/coroinhas/novo', label: 'Cadastrar coroinha', icon: UsersRound, permission: 'coroinhas.write' },
   { to: '/escalas/nova', label: 'Nova celebração', icon: Church, permission: 'scales.write' },
   { to: '/agenda/nova', label: 'Agendar reunião', icon: CalendarDays, permission: 'meetings.write' },
+  { to: '/formularios/novo', label: 'Novo formulário', icon: ClipboardList, permission: 'forms.write' },
   { to: '/rifas/nova', label: 'Nova rifa', icon: Ticket, permission: 'raffles.write' },
   { to: '/arrecadacoes/nova', label: 'Nova arrecadação', icon: HandCoins, permission: 'fundraising.write' },
 ]

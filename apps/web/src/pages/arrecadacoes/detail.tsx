@@ -135,7 +135,7 @@ function Detail({ campaign }: { campaign: FundraisingDetail }) {
         }
       />
 
-      <div className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Stat label="Saldo" value={formatMoney(totals.balance)} tone={totals.balance.startsWith('-') ? 'danger' : undefined} hint={totals.goalAmount ? `${formatPercent(totals.goalPercent ?? 0)} da meta de ${formatMoney(totals.goalAmount)}` : undefined} />
         <Stat label="Entradas" value={formatMoney(totals.income)} tone="success" />
         <Stat label="Saídas" value={formatMoney(totals.expense)} />
@@ -295,7 +295,7 @@ function TransactionSheet({ campaignId, state, onClose }: { campaignId: string; 
           </>
         }
       >
-        <form id="transaction-form" noValidate className="grid gap-4" onSubmit={form.handleSubmit((values) => save.mutate(values))}>
+        <form id="transaction-form" noValidate className="grid grid-cols-1 gap-4" onSubmit={form.handleSubmit((values) => save.mutate(values))}>
           <Segmented
             label="Tipo"
             value={type}

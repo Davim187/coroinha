@@ -137,7 +137,7 @@ function MeetingForm() {
           {participants.length ? (
             <ul className="flex flex-wrap gap-1.5 sm:col-span-2">
               {participants.map((participant) => (
-                <li key={participant.name} className="flex h-8 items-center gap-1 rounded-lg bg-surface-2 pr-1 pl-3 text-sm text-ink">
+                <li key={participant.name} className="flex h-9 items-center gap-1 rounded-full bg-surface-2 pr-1 pl-3.5 text-sm text-ink">
                   {participant.name}
                   <button
                     type="button"

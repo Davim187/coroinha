@@ -11,7 +11,9 @@ export const TabsContent = ({ value, children, className }: { value: string; chi
 
 export function TabsList({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <TabsPrimitive.List className={cn('-mx-1 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line px-1 [scrollbar-width:none]', className)}>
+    <TabsPrimitive.List
+      className={cn('flex w-fit max-w-full gap-1 overflow-x-auto overflow-y-hidden rounded-full bg-surface-2 p-1 [scrollbar-width:none]', className)}
+    >
       {children}
     </TabsPrimitive.List>
   )
@@ -21,11 +23,13 @@ export function TabsTrigger({ value, children, count }: { value: string; childre
   return (
     <TabsPrimitive.Trigger
       value={value}
-      className="relative -mb-px flex h-10 shrink-0 items-center gap-2 border-b-2 border-transparent px-3 text-sm font-medium text-muted transition-colors hover:text-ink data-[state=active]:border-accent data-[state=active]:text-ink"
+      className="group flex h-9 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold text-muted transition-[background-color,color,box-shadow] duration-200 hover:text-ink data-[state=active]:bg-surface data-[state=active]:text-ink data-[state=active]:shadow-sm"
     >
       {children}
       {count !== undefined ? (
-        <span className="tabular rounded-md bg-surface-2 px-1.5 py-0.5 text-[11px] font-semibold text-ink-2">{count}</span>
+        <span className="tabular rounded-full bg-surface-3 px-2 py-px text-[11px] font-bold text-ink-2 group-data-[state=active]:bg-brand group-data-[state=active]:text-brand-ink">
+          {count}
+        </span>
       ) : null}
     </TabsPrimitive.Trigger>
   )

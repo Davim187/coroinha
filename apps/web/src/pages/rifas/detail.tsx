@@ -183,7 +183,7 @@ function Detail({ campaign }: { campaign: RaffleDetail }) {
         }
       />
 
-      <div className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Stat
           label="Coroinhas"
           value={summary.participants}
@@ -251,7 +251,7 @@ function Detail({ campaign }: { campaign: RaffleDetail }) {
           </TabsContent>
           <TabsContent value="historico">
             {campaign.events.length ? (
-              <ol className="overflow-hidden rounded-xl border border-line bg-surface shadow-xs">
+              <ol className="overflow-hidden rounded-card border border-line/70 bg-surface shadow-sm dark:border-line">
                 {campaign.events.map((event) => (
                   <li key={event.id} className="flex flex-col gap-0.5 border-b border-line px-4 py-2.5 last:border-0 sm:flex-row sm:items-center sm:gap-3">
                     <p className="min-w-0 flex-1 text-sm text-ink-2">
@@ -345,7 +345,7 @@ function BooksTable({ campaign, readOnly, onChanged }: { campaign: RaffleDetail;
   )
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-line bg-surface shadow-xs">
+    <div className="overflow-x-auto rounded-card border border-line/70 bg-surface shadow-sm dark:border-line">
       <table className="w-full min-w-[980px] border-collapse text-sm">
         <thead>
           <tr className="bg-surface-2 text-xs text-muted">
@@ -403,7 +403,7 @@ function BooksTable({ campaign, readOnly, onChanged }: { campaign: RaffleDetail;
                     defaultValue={book.deliveredAt ?? ''}
                     disabled={readOnly}
                     onBlur={(event) => event.target.value !== (book.deliveredAt ?? '') && update.mutate({ book, delivered: true, deliveredAt: event.target.value || null })}
-                    className="h-8 rounded-md border border-transparent bg-transparent px-2 text-sm text-ink outline-none hover:border-line-strong focus:border-ring"
+                    className="h-8 rounded-lg border border-transparent bg-transparent px-2 text-sm text-ink outline-none hover:border-line-strong focus:border-ring"
                     aria-label={`Data de entrega do bloco ${book.number}`}
                   />
                 ) : (
@@ -440,13 +440,13 @@ function BooksTable({ campaign, readOnly, onChanged }: { campaign: RaffleDetail;
 function TicketsByBook({ campaign }: { campaign: RaffleDetail }) {
   const owners = campaign.participants.flatMap((person) => person.ranges.map((range) => ({ ...range, person })))
   return (
-    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
       {campaign.books.map((book) => {
         const inside = owners
           .filter((item) => item.start <= book.lastNumber && book.firstNumber <= item.end)
           .sort((left, right) => left.start - right.start)
         return (
-          <section key={book.id} className="rounded-xl border border-line bg-surface shadow-xs">
+          <section key={book.id} className="rounded-card border border-line/70 bg-surface shadow-sm dark:border-line">
             <header className="flex items-center justify-between gap-2 border-b border-line px-4 py-2.5">
               <p className="font-semibold text-ink">Bloco {book.number}</p>
               <span className="tabular text-xs text-muted">{formatRanges([{ start: book.firstNumber, end: book.lastNumber }])}</span>
@@ -457,7 +457,7 @@ function TicketsByBook({ campaign }: { campaign: RaffleDetail }) {
                 const end = Math.min(item.end, book.lastNumber)
                 const state = item.person.lost ? 'text-danger' : item.person.settled ? 'text-success' : 'text-warning'
                 return (
-                  <li key={`${item.person.id}-${item.start}`} className="flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm">
+                  <li key={`${item.person.id}-${item.start}`} className="flex items-center gap-3 rounded-xl px-3 py-1.5 text-sm">
                     <span className="tabular w-24 shrink-0 text-ink-2">{formatRanges([{ start, end }])}</span>
                     <span className="min-w-0 flex-1 truncate text-ink">{item.person.name}</span>
                     <span className={cn('size-2 shrink-0 rounded-full bg-current', state)} title={item.person.lost ? 'Perdeu' : item.person.settled ? 'Prestou contas' : 'Falta prestar'} />
@@ -493,12 +493,12 @@ function BooksDialog({ campaign, open, onOpenChange, onSaved }: { campaign: Raff
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent title="Cadastrar blocos" description={`Números dos blocos que vocês pegaram. Cada bloco tem ${campaign.blockSize} cartelas.`}>
-        <div className="grid gap-4">
+        <div className="grid grid-cols-1 gap-4">
           <Field label="Blocos" error={text ? parsed.error ?? undefined : undefined} hint="Ex.: 37-43, 63-65">
             <Input autoFocus value={text} onChange={(event) => setText(event.target.value)} placeholder="37-43, 63-65" />
           </Field>
           {fresh.length && first && last ? (
-            <p className="rounded-lg bg-surface-2 px-3.5 py-2.5 text-sm text-ink-2">
+            <p className="rounded-2xl bg-surface-2 px-4 py-3 text-sm text-ink-2">
               {plural(fresh.length, 'bloco novo', 'blocos novos')}: {fresh.join(', ')}. Cartelas de{' '}
               {String((first - 1) * campaign.blockSize + 1).padStart(4, '0')} a {String(last * campaign.blockSize).padStart(4, '0')} (nos blocos listados).
               {parsed.numbers.length > fresh.length ? ' Os que já existem foram ignorados.' : ''}

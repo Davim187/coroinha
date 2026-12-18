@@ -195,4 +195,58 @@ describe('fluxos integrados', () => {
     expect((await app.inject({ method: 'GET', url: `/api/fundraisings/${campaign.json().id}`, headers })).statusCode).toBe(404)
     expect((await app.inject({ method: 'GET', url: `/api/meetings/${meeting.json().id}`, headers })).statusCode).toBe(404)
   })
+
+  it('monta formulário, recebe resposta pelo link público e exporta CSV', async () => {
+    const { app, token } = await login('SECRETARY')
+    const headers = auth(token)
+    const fields = [
+      { id: 'nome0001', type: 'SHORT_TEXT', label: 'Nome', help: null, required: true, options: [] },
+      { id: 'valor001', type: 'MONEY', label: 'Valor', help: null, required: true, options: [] },
+      { id: 'forma001', type: 'SELECT', label: 'Forma', help: null, required: false, options: ['Pix', 'Dinheiro'] },
+      { id: 'hora0001', type: 'MULTI', label: 'Horários', help: null, required: false, options: ['Sábado', 'Domingo'] },
+    ]
+    const created = await app.inject({ method: 'POST', url: '/api/forms', headers, payload: { title: 'Contribuição', status: 'DRAFT', fields } })
+    expect(created.statusCode).toBe(200)
+    const form = created.json()
+    expect(form.slug).toMatch(/^contribuicao-[a-f0-9]{6}$/)
+
+    const badChoice = await app.inject({ method: 'POST', url: '/api/forms', headers, payload: { title: 'Ruim', status: 'DRAFT', fields: [{ ...fields[2], options: ['Só uma'] }] } })
+    expect(badChoice.statusCode).toBe(422)
+
+    const draft = await app.inject({ method: 'GET', url: `/api/public/forms/${form.slug}` })
+    expect(draft.statusCode).toBe(404)
+
+    await app.inject({ method: 'PATCH', url: `/api/forms/${form.id}`, headers, payload: { title: 'Contribuição', status: 'OPEN', fields } })
+    const open = await app.inject({ method: 'GET', url: `/api/public/forms/${form.slug}` })
+    expect(open.statusCode).toBe(200)
+    expect(open.json().fields).toHaveLength(4)
+
+    const invalidAnswer = await app.inject({
+      method: 'POST',
+      url: `/api/public/forms/${form.slug}/responses`,
+      payload: { answers: { nome0001: '', valor001: 'abc', forma001: 'Cheque' } },
+    })
+    expect(invalidAnswer.statusCode).toBe(422)
+    expect(Object.keys(invalidAnswer.json().error.details.fieldErrors).sort()).toEqual(['forma001', 'nome0001', 'valor001'])
+
+    const sent = await app.inject({
+      method: 'POST',
+      url: `/api/public/forms/${form.slug}/responses`,
+      payload: { answers: { nome0001: 'Maria', valor001: '50,00', forma001: 'Pix', hora0001: ['Domingo', 'Sábado'], extra: 'x' } },
+    })
+    expect(sent.statusCode).toBe(201)
+
+    const list = await app.inject({ method: 'GET', url: `/api/forms/${form.id}/responses`, headers })
+    expect(list.json().items[0].answers).toEqual({ nome0001: 'Maria', valor001: '50,00', forma001: 'Pix', hora0001: ['Sábado', 'Domingo'] })
+
+    const exported = await app.inject({ method: 'GET', url: `/api/forms/${form.id}/responses?format=csv`, headers })
+    expect(exported.body).toContain('"Maria";"50,00";"Pix";"Sábado, Domingo"')
+
+    await app.inject({ method: 'PATCH', url: `/api/forms/${form.id}`, headers, payload: { title: 'Contribuição', status: 'CLOSED', fields } })
+    const closed = await app.inject({ method: 'POST', url: `/api/public/forms/${form.slug}/responses`, payload: { answers: { nome0001: 'João', valor001: '10' } } })
+    expect(closed.statusCode).toBe(410)
+
+    const removed = await app.inject({ method: 'DELETE', url: `/api/forms/${form.id}`, headers })
+    expect(removed.statusCode).toBe(204)
+  })
 })

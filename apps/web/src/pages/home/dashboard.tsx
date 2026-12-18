@@ -37,8 +37,8 @@ function greeting() {
 function AttentionItem({ icon: Icon, to, title, detail, tone = 'warning' }: { icon: LucideIcon; to: string; title: ReactNode; detail: ReactNode; tone?: 'warning' | 'neutral' }) {
   return (
     <li>
-      <Link to={to} className="group flex items-center gap-3 rounded-lg px-3 py-2.5 transition hover:bg-surface-2">
-        <span className={`grid size-9 shrink-0 place-items-center rounded-lg ${tone === 'warning' ? 'bg-warning-soft text-warning' : 'bg-surface-2 text-ink-2'}`}>
+      <Link to={to} className="group flex items-center gap-3 rounded-2xl px-3 py-2.5 transition hover:bg-surface-2">
+        <span className={`grid size-10 shrink-0 place-items-center rounded-full ${tone === 'warning' ? 'bg-warning-soft text-warning' : 'bg-surface-2 text-ink-2'}`}>
           <Icon className="size-[18px]" strokeWidth={1.75} />
         </span>
         <span className="min-w-0 flex-1">
@@ -120,7 +120,7 @@ function CelebrationRow({ item }: { item: CelebrationSummary }) {
   const complete = item.filledRoles >= item.requiredRoles
   return (
     <li>
-      <Link to={`/escalas/${item.id}`} className="flex items-center gap-3.5 rounded-lg px-3 py-2.5 transition hover:bg-surface-2">
+      <Link to={`/escalas/${item.id}`} className="flex items-center gap-3.5 rounded-2xl px-3 py-2.5 transition hover:bg-surface-2">
         <DateTile date={item.date} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium text-ink">{item.title}</span>
@@ -141,21 +141,21 @@ function CelebrationRow({ item }: { item: CelebrationSummary }) {
 }
 
 const chartTooltip = {
-  contentStyle: { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 10, fontSize: 12, color: 'var(--ink)' },
+  contentStyle: { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 14, fontSize: 13, color: 'var(--ink)' },
   cursor: { fill: 'var(--surface-2)' },
 }
 
 function DashboardSkeleton() {
   return (
-    <div className="grid gap-5">
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-5">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {Array.from({ length: 4 }, (_, index) => (
-          <Skeleton key={index} className="h-[108px] rounded-xl" />
+          <Skeleton key={index} className="h-[120px] rounded-card" />
         ))}
       </div>
-      <div className="grid gap-5 xl:grid-cols-[1.2fr_1fr]">
-        <Skeleton className="h-72 rounded-xl" />
-        <Skeleton className="h-72 rounded-xl" />
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.2fr_1fr]">
+        <Skeleton className="h-72 rounded-card" />
+        <Skeleton className="h-72 rounded-card" />
       </div>
     </div>
   )
@@ -172,11 +172,10 @@ export function DashboardPage() {
     <div>
       <header className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="eyebrow first-letter:uppercase">{formatDateLong(todayInput())}</p>
-          <h1 className="mt-1.5 font-display text-[34px] leading-tight text-ink">
+          <h1 className="font-display text-[26px] leading-tight text-ink sm:text-[32px]">
             {greeting()}, {firstName}
           </h1>
-          {data ? <p className="mt-1 text-[15px] text-muted">{data.parishName}</p> : null}
+          <p className="mt-1.5 text-[15px] font-semibold text-accent-strong first-letter:uppercase">{formatDateLong(todayInput())}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Can permission="coroinhas.write">
@@ -212,8 +211,8 @@ export function DashboardPage() {
               }
             />
           ) : (
-            <div className="grid gap-5">
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-5">
+              <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
                 <Stat to="/coroinhas" icon={UsersRound} label="Coroinhas ativos" value={data.coroinhasActive} />
                 {can('scales.read') ? (
                   <Stat
@@ -254,7 +253,7 @@ export function DashboardPage() {
                 ) : null}
               </div>
 
-              <div className="grid gap-5 xl:grid-cols-[1.2fr_1fr]">
+              <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.2fr_1fr]">
                 <Attention data={data} />
                 {can('scales.read') ? (
                   <Card>
@@ -282,7 +281,7 @@ export function DashboardPage() {
               </div>
 
               {can('scales.read') && (data.attendanceChart.length || data.participationChart.length) ? (
-                <div className="grid gap-5 xl:grid-cols-2">
+                <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
                   <Card>
                     <CardHeader title="Presença nas últimas celebrações" description="Presentes (inclui atrasos) e ausências (inclui justificadas)." />
                     <div className="h-64 px-3 pb-4">
@@ -293,8 +292,8 @@ export function DashboardPage() {
                             <XAxis dataKey="label" tick={{ fontSize: 12, fill: 'var(--muted)' }} axisLine={false} tickLine={false} />
                             <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: 'var(--muted)' }} axisLine={false} tickLine={false} width={28} />
                             <Tooltip {...chartTooltip} />
-                            <Bar dataKey="present" name="Presentes" fill="var(--brand)" radius={[4, 4, 0, 0]} maxBarSize={22} />
-                            <Bar dataKey="absent" name="Ausências" fill="var(--accent)" radius={[4, 4, 0, 0]} maxBarSize={22} />
+                            <Bar dataKey="present" name="Presentes" fill="var(--brand)" radius={[6, 6, 0, 0]} maxBarSize={22} />
+                            <Bar dataKey="absent" name="Ausências" fill="var(--accent)" radius={[6, 6, 0, 0]} maxBarSize={22} />
                           </BarChart>
                         </ResponsiveContainer>
                       ) : (
@@ -312,7 +311,7 @@ export function DashboardPage() {
                             <XAxis type="number" allowDecimals={false} tick={{ fontSize: 12, fill: 'var(--muted)' }} axisLine={false} tickLine={false} />
                             <YAxis type="category" dataKey="name" width={120} tick={{ fontSize: 12, fill: 'var(--ink-2)' }} axisLine={false} tickLine={false} />
                             <Tooltip {...chartTooltip} />
-                            <Bar dataKey="count" name="Funções" fill="var(--brand)" radius={[0, 4, 4, 0]} maxBarSize={16} />
+                            <Bar dataKey="count" name="Funções" fill="var(--brand)" radius={[0, 6, 6, 0]} maxBarSize={16} />
                           </BarChart>
                         </ResponsiveContainer>
                       ) : (
@@ -335,10 +334,10 @@ export function DashboardPage() {
                       </Button>
                     }
                   />
-                  <ul className="grid gap-1 px-2 pb-2 md:grid-cols-2">
+                  <ul className="grid grid-cols-1 gap-1 px-2 pb-2 md:grid-cols-2">
                     {data.upcomingMeetings.map((meeting) => (
                       <li key={meeting.id}>
-                        <Link to={`/agenda/${meeting.id}`} className="flex items-center gap-3.5 rounded-lg px-3 py-2.5 transition hover:bg-surface-2">
+                        <Link to={`/agenda/${meeting.id}`} className="flex items-center gap-3.5 rounded-2xl px-3 py-2.5 transition hover:bg-surface-2">
                           <DateTile date={meeting.date} muted />
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-sm font-medium text-ink">{meeting.title}</span>

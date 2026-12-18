@@ -1,0 +1,19 @@
+{
+  "asset": "tarcisio-sprites.png",
+  "description": "São Tarcísio em pixel art: 5 quadros de 54×90 lado a lado (idle, blink, wave, happy, worried).",
+  "source": {
+    "tool": "Figma MCP generate_image",
+    "model": "gpt-image-2.5-flare",
+    "figmaFile": "BgtHLXNuJupp4liboKgBCx",
+    "figmaNode": "1:2",
+    "generatedAt": "2026-12-17",
+    "prompt": "Pixel art character sprite sheet, 4 poses of the SAME character side by side in one row, evenly spaced, each full body, facing the viewer, same size and same feet baseline. Style: detailed 32-bit pixel art like a modern indie game, clearly visible square pixels on a strict grid, crisp 1-pixel dark brown outlines, soft cel shading with 2-3 tones per color, small highlights, cute chibi proportions (big head about 1/3 of body height), expressive face with big dark eyes and small blush. Character: Saint Tarcisius as a friendly 12-year-old boy, short wavy dark brown hair, warm light-tan skin, long ivory-white tunic reaching the ankles with a thin burgundy rope belt, small brown sandals, a thin golden halo ring floating above the head, holding a small round golden pyx (little gold container). Poses from left to right: 1) standing calm, holding the golden pyx against his chest with both hands, gentle smile; 2) waving hello with his right hand raised high, left hand holding the pyx at his chest, open happy smile; 3) celebrating, jumping with both arms raised in joy, eyes closed in a big happy smile, pyx in one raised hand; 4) worried and surprised, both hands on his cheeks, eyebrows raised, small open mouth, a tiny sweat drop. Background: completely flat solid pure green #00FF00 everywhere, no shadow on the ground, no gradient, no text, no labels, no frame, no border."
+  },
+  "processing": [
+    "Fundo (veio em degradê escuro, não verde) removido por preenchimento a partir das bordas com limite de deriva de cor (T1=5, T2=9, alfa=0.2), mais uma semente dentro de cada auréola.",
+    "Cada pose recortada e centrada pela barra da túnica; pés no mesmo chão, exceto a pose feliz, que mantém o pulo.",
+    "Redução 8:1 por média com alfa pré-multiplicado, saturação ×1.2 e contraste ×1.06, alfa binário com corte em 50%.",
+    "Contorno externo de 1 px na cor #2b120c (sem preencher os vãos internos).",
+    "Quadro blink derivado do idle: olhos (x 18–23 e 30–35, linhas 24–28) pintados com a pele e uma linha de cílios na linha 27."
+  ]
+}

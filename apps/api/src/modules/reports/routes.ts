@@ -13,10 +13,12 @@ import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { asDate, computeRaffle, dateOnly, dateOrNull, summarizeFundraising, todayInBrazil } from '../../domain/index.js'
 import { ApiError, conflict, invalid } from '../../lib/errors.js'
-import { csv, sendCsv, sendPdf } from '../../lib/http.js'
+import { csv, sendCsv, sendPdf, sendXlsx } from '../../lib/http.js'
 import { mailConfigured } from '../../lib/mail.js'
+import { formatDateBr, pdfHeading, pdfTable, renderPdf } from '../../lib/pdf.js'
 import { guard } from '../../lib/route.js'
 import { loadSettings } from '../../lib/settings.js'
+import { renderXlsx, type XlsxKind } from '../../lib/xlsx.js'
 import { enabledRoles } from '../celebrations/service.js'
 import { sendMonthlyAttendanceReport } from './job.js'
 import { buildMonthlyAttendanceReport, isValidMonth, previousMonth } from './monthly.js'
@@ -24,8 +26,11 @@ import { renderMonthlyAttendancePdf } from './pdf.js'
 
 type ReportQuery = z.output<typeof reportQuerySchema>
 
+type Cell = string | number | null
+/** Coluna de relatório; `kind` diz como formatar no PDF, na planilha e no CSV (padrão: texto). */
+type Column = { key: string; label: string; kind?: XlsxKind }
 /** Um relatório tabular: colunas com rótulo e chave, linhas com os valores. */
-type Table = { columns: { key: string; label: string }[]; build: (prisma: PrismaClient, query: ReportQuery) => Promise<Record<string, string | number | null>[]> }
+type Table = { columns: Column[]; build: (prisma: PrismaClient, query: ReportQuery) => Promise<Record<string, Cell>[]> }
 
 function range(query: { from?: string; to?: string }) {
   if (!query.from && !query.to) return undefined
@@ -35,19 +40,20 @@ function range(query: { from?: string; to?: string }) {
   return filter
 }
 
-const tables: Record<string, { permission: Permission; filename: string; table: Table }> = {
+const tables: Record<string, { permission: Permission; filename: string; title: string; table: Table }> = {
   coroinhas: {
     permission: 'coroinhas.read',
-    filename: 'coroinhas.csv',
+    filename: 'coroinhas',
+    title: 'Coroinhas',
     table: {
       columns: [
         { key: 'nome', label: 'Nome' },
-        { key: 'nascimento', label: 'Nascimento' },
+        { key: 'nascimento', label: 'Nascimento', kind: 'date' },
         { key: 'telefone', label: 'Telefone' },
         { key: 'responsavel', label: 'Responsável' },
         { key: 'situacao', label: 'Situação' },
         { key: 'arquivado', label: 'Arquivado' },
-        { key: 'entrada', label: 'Entrada' },
+        { key: 'entrada', label: 'Entrada', kind: 'date' },
       ],
       async build(prisma, query) {
         const where: Prisma.CoroinhaWhereInput = {}
@@ -67,11 +73,12 @@ const tables: Record<string, { permission: Permission; filename: string; table: 
   },
   escalas: {
     permission: 'scales.read',
-    filename: 'escalas.csv',
+    filename: 'escalas',
+    title: 'Escalas',
     table: {
       columns: [
         { key: 'celebracao', label: 'Celebração' },
-        { key: 'data', label: 'Data' },
+        { key: 'data', label: 'Data', kind: 'date' },
         { key: 'horario', label: 'Horário' },
         { key: 'situacao', label: 'Situação' },
         { key: 'funcao', label: 'Função' },
@@ -103,10 +110,11 @@ const tables: Record<string, { permission: Permission; filename: string; table: 
   },
   presencas: {
     permission: 'scales.read',
-    filename: 'presencas.csv',
+    filename: 'presencas',
+    title: 'Presenças',
     table: {
       columns: [
-        { key: 'data', label: 'Data' },
+        { key: 'data', label: 'Data', kind: 'date' },
         { key: 'celebracao', label: 'Celebração' },
         { key: 'coroinha', label: 'Coroinha' },
         { key: 'funcao', label: 'Função' },
@@ -130,19 +138,20 @@ const tables: Record<string, { permission: Permission; filename: string; table: 
   },
   rifas: {
     permission: 'raffles.read',
-    filename: 'rifas.csv',
+    filename: 'rifas',
+    title: 'Rifas',
     table: {
       columns: [
         { key: 'nome', label: 'Nome' },
         { key: 'situacao', label: 'Situação' },
-        { key: 'blocos', label: 'Blocos' },
-        { key: 'cartelas', label: 'Cartelas entregues' },
-        { key: 'prestaram', label: 'Prestaram contas' },
-        { key: 'faltam', label: 'Faltam prestar' },
-        { key: 'pix', label: 'Pix' },
-        { key: 'especie', label: 'Espécie' },
-        { key: 'total', label: 'Total' },
-        { key: 'entregue', label: 'Entregue ao tesoureiro' },
+        { key: 'blocos', label: 'Blocos', kind: 'number' },
+        { key: 'cartelas', label: 'Cartelas entregues', kind: 'number' },
+        { key: 'prestaram', label: 'Prestaram contas', kind: 'number' },
+        { key: 'faltam', label: 'Faltam prestar', kind: 'number' },
+        { key: 'pix', label: 'Pix', kind: 'money' },
+        { key: 'especie', label: 'Espécie', kind: 'money' },
+        { key: 'total', label: 'Total', kind: 'money' },
+        { key: 'entregue', label: 'Entregue ao tesoureiro', kind: 'money' },
       ],
       async build(prisma) {
         const rows = await prisma.raffleCampaign.findMany({
@@ -182,17 +191,18 @@ const tables: Record<string, { permission: Permission; filename: string; table: 
   },
   arrecadacoes: {
     permission: 'fundraising.read',
-    filename: 'arrecadacoes.csv',
+    filename: 'arrecadacoes',
+    title: 'Arrecadações',
     table: {
       columns: [
         { key: 'nome', label: 'Nome' },
         { key: 'categoria', label: 'Categoria' },
         { key: 'situacao', label: 'Situação' },
-        { key: 'inicio', label: 'Início' },
-        { key: 'participantes', label: 'Participantes' },
-        { key: 'entradas', label: 'Entradas' },
-        { key: 'saidas', label: 'Saídas' },
-        { key: 'saldo', label: 'Saldo' },
+        { key: 'inicio', label: 'Início', kind: 'date' },
+        { key: 'participantes', label: 'Participantes', kind: 'number' },
+        { key: 'entradas', label: 'Entradas', kind: 'money' },
+        { key: 'saidas', label: 'Saídas', kind: 'money' },
+        { key: 'saldo', label: 'Saldo', kind: 'money' },
       ],
       async build(prisma, query) {
         const rows = await prisma.fundraisingCampaign.findMany({
@@ -222,17 +232,18 @@ const tables: Record<string, { permission: Permission; filename: string; table: 
   },
   reunioes: {
     permission: 'meetings.read',
-    filename: 'reunioes.csv',
+    filename: 'reunioes',
+    title: 'Reuniões',
     table: {
       columns: [
         { key: 'titulo', label: 'Título' },
-        { key: 'data', label: 'Data' },
+        { key: 'data', label: 'Data', kind: 'date' },
         { key: 'inicio', label: 'Início' },
         { key: 'termino', label: 'Término' },
         { key: 'local', label: 'Local' },
         { key: 'situacao', label: 'Situação' },
         { key: 'responsavel', label: 'Responsável' },
-        { key: 'participantes', label: 'Participantes' },
+        { key: 'participantes', label: 'Participantes', kind: 'number' },
       ],
       async build(prisma, query) {
         const rows = await prisma.meeting.findMany({
@@ -266,24 +277,85 @@ function resolveMonth(month: string | undefined) {
   return value
 }
 
+/** Colunas pedidas, na ordem pedida; chaves desconhecidas são ignoradas e nenhuma válida traz todas. */
+function pickColumns(columns: Column[], keys: string[] | undefined) {
+  if (!keys?.length) return columns
+  const picked = keys.map((key) => columns.find((column) => column.key === key)).filter((column): column is Column => Boolean(column))
+  return picked.length ? [...new Set(picked)] : columns
+}
+
+const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+const decimal = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false })
+
+/** Valor como texto para PDF (`pdf`) ou CSV (`csv`): datas em DD/MM/AAAA e dinheiro com vírgula. */
+function display(value: Cell | undefined, kind: XlsxKind | undefined, target: 'pdf' | 'csv') {
+  if (value === null || value === undefined || value === '') return ''
+  if (kind === 'date' && typeof value === 'string' && /^\d{4}-\d{2}-\d{2}/.test(value)) return formatDateBr(value)
+  if (kind === 'money' && Number.isFinite(Number(value))) return target === 'pdf' ? brl.format(Number(value)) : decimal.format(Number(value))
+  return String(value)
+}
+
+/** "Período: 01/12/2026 a 31/12/2026", ou só um dos lados quando o outro está vazio. */
+function periodLabel(query: { from?: string; to?: string }) {
+  if (query.from && query.to) return `Período: ${formatDateBr(query.from)} a ${formatDateBr(query.to)}`
+  if (query.from) return `A partir de ${formatDateBr(query.from)}`
+  if (query.to) return `Até ${formatDateBr(query.to)}`
+  return null
+}
+
+function fileName(base: string, query: { from?: string; to?: string }, extension: string) {
+  const period = [query.from, query.to].filter(Boolean).join('-a-')
+  return `${base}${period ? `-${period}` : ''}.${extension}`
+}
+
 export async function reportRoutes(app: FastifyInstance) {
-  for (const [path, { permission, filename, table }] of Object.entries(tables)) {
+  for (const [path, { permission, filename, title, table }] of Object.entries(tables)) {
     app.get(
       `/api/reports/${path}`,
       guard(['reports.read', permission], async ({ prisma, query, reply }) => {
         const input = query(reportQuerySchema)
         const items = await table.build(prisma, input)
-        if (input.format === 'csv') {
-          return sendCsv(
+        // A tela recebe todas as colunas para escolher; os arquivos saem só com as escolhidas.
+        if (input.format === 'json') return { columns: table.columns, items }
+
+        const columns = pickColumns(table.columns, input.columns)
+        if (input.format === 'xlsx') {
+          return sendXlsx(
             reply,
-            filename,
-            csv(
-              table.columns.map((column) => column.label),
-              items.map((item) => table.columns.map((column) => item[column.key])),
+            fileName(filename, input, 'xlsx'),
+            renderXlsx(
+              title,
+              columns.map((column) => ({ label: column.label, kind: column.kind ?? 'text' })),
+              items.map((item) => columns.map((column) => item[column.key])),
             ),
           )
         }
-        return { columns: table.columns, items }
+        if (input.format === 'pdf') {
+          const settings = await loadSettings(prisma)
+          const period = periodLabel(input)
+          const rows = items.map((item) => columns.map((column) => display(item[column.key], column.kind, 'pdf')))
+          const pdf = await renderPdf(
+            (doc) => {
+              pdfHeading(doc, settings.parishName, `Relatório de ${title.toLowerCase()}`)
+              const generated = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' })
+              doc.font('Helvetica').fontSize(9).fillColor('#7A5953')
+              doc.text([period, `${items.length} ${items.length === 1 ? 'linha' : 'linhas'}`, `Gerado em ${generated}`].filter(Boolean).join(' · '))
+              doc.moveDown(0.8)
+              if (rows.length) pdfTable(doc, columns.map((column) => ({ label: column.label, align: column.kind === 'money' || column.kind === 'number' ? 'right' : 'left' })), rows)
+              else doc.font('Helvetica').fontSize(11).fillColor('#3A0F17').text('Nenhum dado encontrado para os filtros escolhidos.')
+            },
+            { layout: columns.length > 5 ? 'landscape' : 'portrait' },
+          )
+          return sendPdf(reply, fileName(filename, input, 'pdf'), pdf)
+        }
+        return sendCsv(
+          reply,
+          fileName(filename, input, 'csv'),
+          csv(
+            columns.map((column) => column.label),
+            items.map((item) => columns.map((column) => display(item[column.key], column.kind, 'csv'))),
+          ),
+        )
       }),
     )
   }

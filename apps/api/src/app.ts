@@ -14,6 +14,7 @@ import { authenticate } from './modules/auth/session.js'
 import { celebrationRoutes } from './modules/celebrations/routes.js'
 import { coroinhaRoutes } from './modules/coroinhas/routes.js'
 import { dashboardRoutes } from './modules/dashboard/routes.js'
+import { formRoutes } from './modules/forms/routes.js'
 import { fundraisingRoutes } from './modules/fundraising/routes.js'
 import { meetingRoutes } from './modules/meetings/routes.js'
 import { raffleRoutes } from './modules/raffles/routes.js'
@@ -75,6 +76,7 @@ export async function buildApp(options?: { logger?: boolean }) {
     if (!url.startsWith('/api/')) return
     const isPublic =
       (request.method === 'GET' && url === '/api/health') ||
+      url.startsWith('/api/public/') ||
       (request.method === 'POST' &&
         (url === '/api/auth/login' || url === '/api/auth/refresh' || url === '/api/auth/logout'))
     if (!isPublic) await authenticate(app, request)
@@ -90,6 +92,7 @@ export async function buildApp(options?: { logger?: boolean }) {
     raffleRoutes,
     fundraisingRoutes,
     meetingRoutes,
+    formRoutes,
     dashboardRoutes,
     reportRoutes,
   ]) {

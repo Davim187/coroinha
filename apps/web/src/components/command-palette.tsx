@@ -56,12 +56,12 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-40 animate-fade bg-[#060b16]/45 backdrop-blur-[2px]" />
-        <DialogPrimitive.Content className="fixed top-[14vh] left-1/2 z-50 w-[min(560px,calc(100%-2rem))] -translate-x-1/2 animate-fade overflow-hidden rounded-2xl border border-line bg-surface shadow-lg">
+        <DialogPrimitive.Overlay className="fixed inset-0 z-40 animate-fade bg-[#1f060c]/45" />
+        <DialogPrimitive.Content className="fixed top-[14vh] left-1/2 z-50 w-[min(560px,calc(100%-2rem))] -translate-x-1/2 animate-menu overflow-hidden rounded-card border border-line bg-surface shadow-lg">
           <DialogPrimitive.Title className="sr-only">Busca rápida</DialogPrimitive.Title>
           <DialogPrimitive.Description className="sr-only">Digite para encontrar uma área ou ação.</DialogPrimitive.Description>
-          <div className="flex items-center gap-3 border-b border-line px-4">
-            <Search className="size-4 text-muted" />
+          <div className="flex items-center gap-3 border-b border-line px-5">
+            <Search className="size-[18px] text-muted" />
             <input
               autoFocus
               value={q}
@@ -82,9 +82,9 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
                 }
               }}
               placeholder="Ir para… ou criar…"
-              className="h-13 w-full bg-transparent text-[15px] text-ink outline-none placeholder:text-muted"
+              className="h-14 w-full bg-transparent text-base text-ink outline-none placeholder:text-muted"
             />
-            <kbd className="rounded border border-line px-1.5 py-0.5 text-[11px] text-muted">Esc</kbd>
+            <kbd className="rounded-full bg-surface-2 px-2.5 py-1 font-sans text-[11px] font-semibold text-muted">Esc</kbd>
           </div>
           <div className="max-h-[50vh] overflow-y-auto p-2">
             {groups.length === 0 ? <p className="px-3 py-8 text-center text-sm text-muted">Nada encontrado.</p> : null}
@@ -100,9 +100,9 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
                       type="button"
                       onMouseEnter={() => setActive(current)}
                       onClick={() => go(item)}
-                      className={cn('flex h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-sm text-ink', current === active && 'bg-surface-2')}
+                      className={cn('flex h-11 w-full items-center gap-3 rounded-full px-4 text-left text-[15px] text-ink', current === active && 'bg-brand-soft text-brand dark:text-ink')}
                     >
-                      <item.icon className="size-4 text-muted" strokeWidth={1.75} />
+                      <item.icon className="size-[18px] text-accent-strong" strokeWidth={1.75} />
                       <span className="flex-1">{item.label}</span>
                       {current === active ? <CornerDownLeft className="size-3.5 text-muted" /> : null}
                     </button>

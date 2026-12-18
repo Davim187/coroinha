@@ -8,6 +8,7 @@ export function loadSettings(prisma: PrismaClient) {
 export function presentSettings(settings: Awaited<ReturnType<typeof loadSettings>>): SettingsView {
   return {
     parishName: settings.parishName,
+    parishLogo: settings.parishLogo,
     celebrationDurationMinutes: settings.celebrationDurationMinutes,
     balanceWindowDays: settings.balanceWindowDays,
   }

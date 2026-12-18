@@ -175,7 +175,7 @@ function UserSheet({ state, onClose }: { state: { editing: UserView | null } | n
           </>
         }
       >
-        <div className="grid gap-4">
+        <div className="grid grid-cols-1 gap-4">
           <Field label="Nome" error={errors.name}>
             <Input value={name} onChange={(event) => setName(event.target.value)} />
           </Field>
@@ -215,11 +215,11 @@ function UserSheet({ state, onClose }: { state: { editing: UserView | null } | n
           <div className="mt-2">
             <p className="text-[13px] font-medium text-ink-2">Permissões</p>
             <p className="mb-3 text-xs text-muted">{isAdmin ? 'O administrador tem acesso total.' : 'O perfil preenche um padrão; ajuste o que precisar.'}</p>
-            <div className="grid gap-3">
+            <div className="grid grid-cols-1 gap-3">
               {groups.map((group) => (
-                <fieldset key={group.title} className="rounded-lg border border-line px-3 pt-2 pb-3">
+                <fieldset key={group.title} className="rounded-2xl border border-line px-4 pt-2 pb-4">
                   <legend className="px-1 text-xs font-semibold text-ink-2">{group.title}</legend>
-                  <div className="grid gap-2">
+                  <div className="grid grid-cols-1 gap-2">
                     {group.permissions.map((permission) => (
                       <Checkbox
                         key={permission}
@@ -238,7 +238,7 @@ function UserSheet({ state, onClose }: { state: { editing: UserView | null } | n
           </div>
 
           {editing ? (
-            <div className="mt-2 rounded-lg bg-surface-2 p-4">
+            <div className="mt-2 rounded-2xl bg-surface-2 p-4">
               <p className="flex items-center gap-2 text-[13px] font-medium text-ink-2">
                 <KeyRound className="size-4 text-muted" />
                 Redefinir senha

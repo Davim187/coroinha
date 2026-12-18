@@ -21,6 +21,8 @@ beforeEach(async () => {
       "MeetingAttendance",
       "MeetingParticipant",
       "Meeting",
+      "FormResponse",
+      "Form",
       "AuditLog",
       "Session",
       "Coroinha",

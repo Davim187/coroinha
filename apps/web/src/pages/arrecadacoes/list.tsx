@@ -71,12 +71,12 @@ export function FundraisingPage() {
           />
         }
       >
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {query.data?.items.map((item) => (
             <Link
               key={item.id}
               to={`/arrecadacoes/${item.id}`}
-              className="flex flex-col rounded-xl border border-line bg-surface p-5 shadow-xs transition hover:-translate-y-px hover:border-line-strong hover:shadow-sm"
+              className="flex flex-col rounded-card border border-line/70 bg-surface p-5 shadow-sm dark:border-line transition hover:-translate-y-0.5 hover:shadow-md"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -88,7 +88,7 @@ export function FundraisingPage() {
                 <StatusBadge kind="fundraising" value={item.status} />
               </div>
               <p className="mt-5 text-xs text-muted">Saldo</p>
-              <p className={`tabular font-display text-[26px] leading-tight ${item.totals.balance.startsWith('-') ? 'text-danger' : 'text-ink'}`}>{formatMoney(item.totals.balance)}</p>
+              <p className={`tabular font-figure text-[26px] leading-tight ${item.totals.balance.startsWith('-') ? 'text-danger' : 'text-ink'}`}>{formatMoney(item.totals.balance)}</p>
               {item.totals.goalAmount ? (
                 <>
                   <Progress className="mt-3" value={item.totals.goalPercent ?? 0} tone="success" />

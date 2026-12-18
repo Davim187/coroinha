@@ -26,7 +26,7 @@ export function AccountPage() {
   return (
     <div className="mx-auto max-w-3xl">
       <PageHeader title="Minha conta" description="Seu perfil de acesso é definido por um administrador. Aqui você troca a sua senha." />
-      <div className="grid gap-5">
+      <div className="grid grid-cols-1 gap-5">
         <Card className="flex items-center gap-4 p-5">
           <Avatar name={user.name} className="size-14 rounded-2xl text-lg" />
           <div className="min-w-0">
@@ -39,7 +39,7 @@ export function AccountPage() {
         <Card>
           <CardHeader title="Trocar senha" description="Depois de trocar, as outras sessões abertas são encerradas." />
           <form
-            className="grid gap-4 px-5 pb-5 sm:grid-cols-2"
+            className="grid grid-cols-1 gap-4 px-5 pb-5 sm:grid-cols-2"
             onSubmit={form.handleSubmit(async (values) => {
               try {
                 const result = await api<{ accessToken: string; user: AuthUser }>('/api/auth/password', {
@@ -71,7 +71,7 @@ export function AccountPage() {
 
         <Card>
           <CardHeader title="O que você pode fazer" description="Permissões liberadas para a sua conta." />
-          <ul className="grid gap-x-6 gap-y-2 px-5 pb-5 text-sm text-ink-2 sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-x-6 gap-y-2 px-5 pb-5 text-sm text-ink-2 sm:grid-cols-2">
             {user.permissions.map((permission) => (
               <li key={permission} className="flex items-start gap-2">
                 <span className="mt-[7px] size-1.5 shrink-0 rounded-full bg-accent" />

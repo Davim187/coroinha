@@ -1,46 +1,43 @@
 import { USER_ROLE_LABELS } from '@coroinha/contracts'
-import { useQuery } from '@tanstack/react-query'
-import { Check, LogOut, Menu, Monitor, Moon, Search, Sun, UserRound, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Check, ChevronsUpDown, LogOut, Menu, Monitor, Moon, Search, Sparkles, Sun, UserRound, X } from 'lucide-react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/features/auth'
-import { api } from '@/lib/api'
+import { useBrand } from '@/lib/brand'
+import { setTarcisioHidden, useTarcisioPrefs } from '@/lib/tarcisio'
 import { setTheme, useTheme, type ThemePreference } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 import { useCan } from './access'
 import { CommandPalette } from './command-palette'
 import { navigation } from './navigation'
+import { ParishMark } from './parish-mark'
+import { TarcisioCompanion } from './tarcisio/companion'
 import { Avatar } from './ui/avatar'
 import { DropdownContent, DropdownItem, DropdownLabel, DropdownMenu, DropdownSeparator, DropdownTrigger } from './ui/menu'
 
-function Brand() {
-  const settings = useQuery({ queryKey: ['settings'], queryFn: () => api<{ parishName: string }>('/api/settings'), staleTime: 300_000 })
+/** Medalhão e nome da paróquia no topo do menu. */
+function Identity() {
+  const brand = useBrand()
+  const name = brand.data?.parishName
   return (
-    <Link to="/" className="flex items-center gap-3 rounded-lg px-2 py-1">
-      <span className="grid size-9 place-items-center rounded-[10px] bg-[#c9a95f] text-[#0b1a33] shadow-[inset_0_-2px_0_rgb(0_0_0/0.12)]">
-        <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-          <path d="M12 3v18M7 8h10" />
-        </svg>
-      </span>
-      <span className="min-w-0 leading-tight">
-        <span className="block font-display text-[19px] text-white">Coroinhas</span>
-        <span className="block truncate text-[11.5px] text-white/55">{settings.data?.parishName ?? 'Coordenação da pastoral'}</span>
-      </span>
+    <Link to="/" className="group flex flex-col items-center px-5 pt-6 pb-5 text-center outline-offset-[-4px]">
+      <ParishMark logo={brand.data?.parishLogo} name={name} size={68} className="shadow-[0_10px_22px_-12px_rgb(60_30_10/0.55)] transition-transform duration-300 ease-out group-hover:scale-[1.03]" />
+      <span className="mt-3 line-clamp-2 font-display text-[15px] leading-snug text-rail-ink">{name ?? 'Coroinhas'}</span>
     </Link>
   )
 }
 
-function Sidebar({ onNavigate }: { onNavigate: () => void }) {
+function Navigation({ onNavigate }: { onNavigate: () => void }) {
   const can = useCan()
   return (
-    <nav aria-label="Principal" className="flex-1 space-y-5 overflow-y-auto px-3 pb-4">
+    <nav aria-label="Principal" className="flex-1 space-y-5 overflow-y-auto pt-5 pb-5 pl-4 [scrollbar-width:none]">
       {navigation.map((group, index) => {
         const items = group.items.filter((item) => !item.permission || can(item.permission))
         if (!items.length) return null
         return (
           <div key={group.label ?? index}>
-            {group.label ? <p className="mb-1.5 px-3 text-[11px] font-semibold tracking-[0.08em] text-white/40 uppercase">{group.label}</p> : null}
-            <ul className="space-y-0.5">
+            {group.label ? <p className="mb-2 pl-4 text-[11px] font-bold tracking-[0.14em] text-rail-gold uppercase">{group.label}</p> : null}
+            <ul className="space-y-1">
               {items.map((item) => (
                 <li key={item.to}>
                   <NavLink
@@ -49,15 +46,14 @@ function Sidebar({ onNavigate }: { onNavigate: () => void }) {
                     onClick={onNavigate}
                     className={({ isActive }) =>
                       cn(
-                        'group relative flex h-9 items-center gap-3 rounded-lg px-3 text-[14px] font-medium transition-colors',
-                        isActive ? 'bg-white/[0.09] text-white' : 'text-white/65 hover:bg-white/[0.05] hover:text-white',
+                        'flex h-10 items-center gap-3.5 rounded-l-full pl-4 text-[13px] font-semibold tracking-[0.06em] uppercase transition-colors duration-200',
+                        isActive ? 'rail-tab text-brand dark:text-ink' : 'mr-4 rounded-r-full text-ink-2 hover:bg-surface-2 hover:text-rail-ink',
                       )
                     }
                   >
                     {({ isActive }) => (
                       <>
-                        {isActive ? <span className="absolute top-2 bottom-2 -left-3 w-[3px] rounded-r-full bg-[#c9a95f]" /> : null}
-                        <item.icon className={cn('size-[18px]', isActive ? 'text-[#d9bf86]' : 'text-white/50 group-hover:text-white/80')} strokeWidth={1.75} />
+                        <item.icon className={cn('size-[19px] shrink-0', isActive ? 'text-brand dark:text-accent' : 'text-rail-gold')} strokeWidth={1.75} />
                         {item.label}
                       </>
                     )}
@@ -78,24 +74,19 @@ const themeOptions: { value: ThemePreference; label: string; icon: typeof Sun }[
   { value: 'system', label: 'Igual ao sistema', icon: Monitor },
 ]
 
-function UserMenu() {
+function AccountMenu({ trigger, align = 'end', side }: { trigger: ReactNode; align?: 'start' | 'end'; side?: 'top' }) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const theme = useTheme()
+  const tarcisio = useTarcisioPrefs()
   if (!user) return null
   return (
     <DropdownMenu>
-      <DropdownTrigger className="flex items-center gap-2.5 rounded-lg py-1 pr-2 pl-1 text-left transition hover:bg-surface-2" aria-label="Menu da conta">
-        <Avatar name={user.name} className="size-8 text-xs" />
-        <span className="hidden leading-tight sm:block">
-          <span className="block max-w-40 truncate text-[13px] font-medium text-ink">{user.name}</span>
-          <span className="block text-[11.5px] text-muted">{USER_ROLE_LABELS[user.role]}</span>
-        </span>
-      </DropdownTrigger>
-      <DropdownContent className="w-60">
-        <div className="px-2.5 py-2">
-          <p className="truncate text-sm font-medium text-ink">{user.name}</p>
-          <p className="truncate text-xs text-muted">{user.email}</p>
+      <DropdownTrigger asChild>{trigger}</DropdownTrigger>
+      <DropdownContent className="w-64" align={align} side={side}>
+        <div className="px-3 py-2">
+          <p className="truncate text-[15px] font-semibold text-ink">{user.name}</p>
+          <p className="truncate text-[13px] text-muted">{user.email}</p>
         </div>
         <DropdownSeparator />
         <DropdownItem asChild>
@@ -116,9 +107,12 @@ function UserMenu() {
             }}
           >
             <span className="flex-1">{option.label}</span>
-            {theme === option.value ? <Check className="ml-auto !text-accent" /> : null}
+            {theme === option.value ? <Check className="ml-auto !text-accent-strong" /> : null}
           </DropdownItem>
         ))}
+        <DropdownItem icon={<Sparkles />} onSelect={() => setTarcisioHidden(!tarcisio.hidden)}>
+          {tarcisio.hidden ? 'Mostrar São Tarcísio' : 'Esconder São Tarcísio'}
+        </DropdownItem>
         <DropdownSeparator />
         <DropdownItem
           icon={<LogOut />}
@@ -134,8 +128,47 @@ function UserMenu() {
   )
 }
 
+/** Pessoa conectada, no pé do menu. */
+function RailAccount() {
+  const { user } = useAuth()
+  if (!user) return null
+  return (
+    <div className="border-t border-rail-line p-3">
+      <AccountMenu
+        align="start"
+        side="top"
+        trigger={
+          <button className="flex w-full items-center gap-3 rounded-2xl p-2 text-left transition-colors hover:bg-surface-2" aria-label="Menu da conta">
+            <Avatar name={user.name} className="size-10 ring-2 ring-accent/60" />
+            <span className="min-w-0 flex-1 leading-tight">
+              <span className="block truncate text-[14.5px] font-semibold text-rail-ink">{user.name}</span>
+              <span className="block truncate text-[12.5px] text-rail-muted">{USER_ROLE_LABELS[user.role]}</span>
+            </span>
+            <ChevronsUpDown className="size-4 shrink-0 text-rail-muted" />
+          </button>
+        }
+      />
+    </div>
+  )
+}
+
+function ThemeToggle() {
+  const theme = useTheme()
+  const dark = theme === 'dark' || (theme === 'system' && document.documentElement.classList.contains('dark'))
+  return (
+    <button
+      onClick={() => setTheme(dark ? 'light' : 'dark')}
+      className="grid size-11 shrink-0 place-items-center rounded-full bg-surface text-ink-2 shadow-xs ring-1 ring-line/80 transition hover:text-ink dark:ring-line"
+      aria-label={dark ? 'Usar tema claro' : 'Usar tema escuro'}
+    >
+      {dark ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}
+    </button>
+  )
+}
+
 export function AppShell() {
   const { user } = useAuth()
+  const brand = useBrand()
   const location = useLocation()
   const [drawer, setDrawer] = useState(false)
   const [palette, setPalette] = useState(false)
@@ -147,56 +180,76 @@ export function AppShell() {
   if (!user) return null
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[256px_1fr]">
-      <a href="#conteudo" className="sr-only z-50 rounded-lg bg-surface px-3 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[288px_1fr]">
+      <a href="#conteudo" className="sr-only z-50 rounded-full bg-surface px-4 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
         Pular para o conteúdo
       </a>
       <aside
         className={cn(
-          'no-print fixed inset-y-0 left-0 z-40 flex w-[264px] flex-col bg-[#0b1a33] transition-transform duration-300 lg:sticky lg:top-0 lg:h-dvh lg:w-auto lg:translate-x-0 dark:border-r dark:border-line dark:bg-[#0a1323]',
-          drawer ? 'translate-x-0 shadow-lg' : '-translate-x-full',
+          'no-print fixed inset-y-0 left-0 z-40 w-[300px] max-w-[86vw] lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-auto lg:max-w-none lg:py-3 lg:pl-3',
+          drawer ? 'flex animate-drawer' : 'hidden',
         )}
-        style={{
-          backgroundImage:
-            'radial-gradient(120% 60% at 0% 0%, rgb(201 169 95 / 0.10), transparent 60%), radial-gradient(80% 50% at 100% 100%, rgb(64 104 170 / 0.12), transparent 60%)',
-        }}
       >
-        <div className="flex items-center justify-between px-3 pt-4 pb-5">
-          <Brand />
-          <button className="grid size-9 place-items-center rounded-lg text-white/70 hover:bg-white/10 lg:hidden" onClick={() => setDrawer(false)} aria-label="Fechar menu">
+        <div className="relative flex w-full flex-col overflow-hidden rounded-r-[28px] border-line/70 bg-rail shadow-lg lg:rounded-[28px] lg:border lg:shadow-sm dark:border-line">
+          <div className="border-b border-rail-line bg-rail-deep">
+            <Identity />
+          </div>
+          <button
+            className="absolute top-3 right-3 grid size-10 place-items-center rounded-full text-ink-2 hover:bg-surface-2 lg:hidden"
+            onClick={() => setDrawer(false)}
+            aria-label="Fechar menu"
+          >
             <X className="size-5" />
           </button>
+          <Navigation onNavigate={() => setDrawer(false)} />
+          <RailAccount />
         </div>
-        <div className="px-3 pb-4">
-          <button
-            onClick={() => setPalette(true)}
-            className="flex h-9 w-full items-center gap-2.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 text-[13px] text-white/55 transition hover:border-white/20 hover:text-white/80"
-          >
-            <Search className="size-4" />
-            <span className="flex-1 text-left">Buscar</span>
-            <kbd className="rounded border border-white/15 px-1.5 text-[10.5px] text-white/50">Ctrl K</kbd>
-          </button>
-        </div>
-        <Sidebar onNavigate={() => setDrawer(false)} />
       </aside>
-      {drawer ? <button className="fixed inset-0 z-30 animate-fade bg-[#060b16]/50 lg:hidden" aria-label="Fechar menu" onClick={() => setDrawer(false)} /> : null}
+      {drawer ? <button className="fixed inset-0 z-30 animate-fade bg-[#1f060c]/50 lg:hidden" aria-label="Fechar menu" onClick={() => setDrawer(false)} /> : null}
 
       <div className="min-w-0">
-        <header className="no-print sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-line bg-bg/85 px-4 backdrop-blur-md lg:px-10">
-          <button className="-ml-1 grid size-9 place-items-center rounded-lg text-ink-2 hover:bg-surface-2 lg:hidden" onClick={() => setDrawer(true)} aria-label="Abrir menu" aria-expanded={drawer}>
-            <Menu className="size-5" />
-          </button>
-          <button onClick={() => setPalette(true)} className="grid size-9 place-items-center rounded-lg text-ink-2 hover:bg-surface-2 lg:hidden" aria-label="Buscar">
-            <Search className="size-[18px]" />
-          </button>
-          <div className="flex-1" />
-          <UserMenu />
+        <header className="no-print sticky top-0 z-20 bg-bg/90 backdrop-blur-md">
+          <div className="mx-auto flex h-[72px] w-full max-w-[1240px] items-center gap-2.5 px-4 lg:px-8">
+            <button
+              className="grid size-11 shrink-0 place-items-center rounded-full bg-surface text-ink shadow-xs ring-1 ring-line/80 lg:hidden dark:ring-line"
+              onClick={() => setDrawer(true)}
+              aria-label="Abrir menu"
+              aria-expanded={drawer}
+            >
+              <Menu className="size-5" />
+            </button>
+            <Link to="/" className="flex min-w-0 items-center gap-2.5 lg:hidden" aria-label="Início">
+              <ParishMark logo={brand.data?.parishLogo} name={brand.data?.parishName} size={36} />
+              <span className="hidden truncate font-display text-[14px] text-ink min-[420px]:block">{brand.data?.parishName ?? 'Coroinhas'}</span>
+            </Link>
+            <button
+              onClick={() => setPalette(true)}
+              className="ml-auto flex h-11 shrink-0 items-center gap-3 rounded-full bg-surface pr-2 pl-4 text-[15px] text-muted shadow-xs ring-1 ring-line/80 transition hover:text-ink-2 hover:ring-line-strong max-lg:size-11 max-lg:justify-center max-lg:p-0 lg:ml-0 lg:w-full lg:max-w-[440px] dark:ring-line"
+              aria-label="Buscar"
+            >
+              <Search className="size-[18px] shrink-0" />
+              <span className="flex-1 text-left max-lg:hidden">Buscar coroinha, escala ou página</span>
+              <kbd className="rounded-full bg-surface-2 px-2.5 py-1 font-sans text-[11px] font-semibold tracking-wide text-muted max-lg:hidden">Ctrl K</kbd>
+            </button>
+            <div className="hidden flex-1 lg:block" />
+            <ThemeToggle />
+            <div className="lg:hidden">
+              <AccountMenu
+                trigger={
+                  <button className="grid size-11 place-items-center rounded-full" aria-label="Menu da conta">
+                    <Avatar name={user.name} className="size-10 ring-2 ring-accent/70" />
+                  </button>
+                }
+              />
+            </div>
+          </div>
         </header>
-        <main id="conteudo" key={location.pathname} className="mx-auto w-full max-w-[1240px] animate-rise px-4 pt-7 pb-16 lg:px-10 lg:pt-9">
+        <main id="conteudo" key={location.pathname} className="mx-auto w-full max-w-[1240px] animate-rise px-4 pt-4 pb-20 lg:px-8 lg:pt-6">
           <Outlet />
         </main>
       </div>
       <CommandPalette open={palette} onOpenChange={setPalette} />
+      <TarcisioCompanion />
     </div>
   )
 }

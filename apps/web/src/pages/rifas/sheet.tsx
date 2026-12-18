@@ -159,7 +159,7 @@ function onCellKey(event: KeyboardEvent<HTMLInputElement>, row: number, column: 
 }
 
 const cell =
-  'h-8 w-full rounded-md border border-transparent bg-transparent px-2 text-sm text-ink outline-none transition placeholder:text-muted/50 hover:border-line-strong focus:border-ring focus:bg-surface focus:ring-2 focus:ring-ring/15 disabled:cursor-not-allowed disabled:opacity-60'
+  'h-8 w-full rounded-lg border border-transparent bg-transparent px-2 text-sm text-ink outline-none transition placeholder:text-muted/50 hover:border-line-strong focus:border-ring focus:bg-surface focus:ring-2 focus:ring-ring/15 disabled:cursor-not-allowed disabled:opacity-60'
 
 function Cell({
   row,
@@ -346,7 +346,7 @@ export function ParticipantsSheet({
         ) : null}
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-line bg-surface shadow-xs">
+      <div className="overflow-x-auto rounded-card border border-line/70 bg-surface shadow-sm dark:border-line">
         <table className="w-full min-w-[1320px] border-collapse text-sm">
           <thead>
             <tr className="bg-surface-2 text-xs text-muted">

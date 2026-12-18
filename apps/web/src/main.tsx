@@ -7,9 +7,8 @@ import { AppShell } from '@/components/shell'
 import { DetailSkeleton } from '@/components/states'
 import { AuthProvider, useAuth } from '@/features/auth'
 import { applyTheme, useTheme } from '@/lib/theme'
-import '@fontsource-variable/geist'
-import '@fontsource/newsreader/500.css'
-import '@fontsource/newsreader/600.css'
+import '@fontsource-variable/cinzel'
+import '@fontsource-variable/source-sans-3'
 import './index.css'
 
 applyTheme()
@@ -33,6 +32,7 @@ const escalas = () => import('@/pages/escalas')
 const rifas = () => import('@/pages/rifas')
 const arrecadacoes = () => import('@/pages/arrecadacoes')
 const agenda = () => import('@/pages/agenda')
+const formularios = () => import('@/pages/formularios')
 const admin = () => import('@/pages/admin')
 const home = () => import('@/pages/home')
 
@@ -53,6 +53,7 @@ function RequireAuth() {
 
 const router = createBrowserRouter([
   { path: '/login', element: page(home, 'LoginPage') },
+  { path: '/f/:slug', element: page(formularios, 'PublicFormPage') },
   {
     element: <RequireAuth />,
     children: [
@@ -86,6 +87,10 @@ const router = createBrowserRouter([
           { path: 'agenda/:id', element: page(agenda, 'MeetingDetailPage') },
           { path: 'agenda/:id/editar', element: page(agenda, 'MeetingFormPage') },
           { path: 'agenda/:id/presenca', element: page(agenda, 'MeetingAttendancePage') },
+          { path: 'formularios', element: page(formularios, 'FormsPage') },
+          { path: 'formularios/novo', element: page(formularios, 'FormBuilderPage') },
+          { path: 'formularios/:id', element: page(formularios, 'FormDetailPage') },
+          { path: 'formularios/:id/editar', element: page(formularios, 'FormBuilderPage') },
           { path: 'relatorios', element: page(admin, 'ReportsPage') },
           { path: 'usuarios', element: page(admin, 'UsersPage') },
           { path: 'configuracoes', element: page(admin, 'SettingsPage') },

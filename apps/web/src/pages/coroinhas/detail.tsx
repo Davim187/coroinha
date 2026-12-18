@@ -96,14 +96,14 @@ function Detail({ person }: { person: CoroinhaDetail }) {
         }
       />
 
-      <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Escalas" value={scales.length} hint={lastServed ? `Última: ${formatDateShort(lastServed.date)}` : 'Ainda não escalado'} />
         <Stat label="Presença" value={rate === null ? '—' : `${rate}%`} hint={`${present} de ${attendance.length} registros`} tone={rate !== null && rate < 70 ? 'warning' : undefined} />
         <Stat label="Arrecadações" value={fundraising.length} hint="campanhas em que participou" />
         <Stat label="Cartelas de rifa" value={raffles.reduce((sum, item) => sum + item.quantity, 0)} hint={`${raffles.length} ${raffles.length === 1 ? 'rifa' : 'rifas'}`} />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[320px_1fr]">
         <Card className="h-fit">
           <CardHeader title="Contato e observações" />
           <div className="px-5 pb-5">

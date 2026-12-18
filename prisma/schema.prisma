@@ -69,6 +69,12 @@ enum MeetingStatus {
   CANCELLED
 }
 
+enum FormStatus {
+  DRAFT
+  OPEN
+  CLOSED
+}
+
 model User {
   id                 String                 @id @default(cuid())
   name               String
@@ -89,6 +95,8 @@ model User {
   meetings           Meeting[]
   meetingLinks       MeetingParticipant[]
   raffleEvents       RaffleEvent[]
+  forms              Form[]
+  formResponses      FormResponse[]
 }
 
 model Session {
@@ -394,6 +402,41 @@ model MeetingAttendance {
   @@index([coroinhaId])
 }
 
+/// Formulário montado pela coordenação e preenchido pelo link público.
+model Form {
+  id             String         @id @default(cuid())
+  title          String
+  description    String?
+  /// Endereço público: /f/<slug>.
+  slug           String         @unique
+  status         FormStatus     @default(DRAFT)
+  /// Perguntas, na ordem: { id, type, label, help, required, options }[].
+  fields         Json
+  successMessage String?
+  createdById    String?
+  createdBy      User?          @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  responses      FormResponse[]
+
+  @@index([status])
+}
+
+/// Uma resposta enviada, com as respostas indexadas pelo id da pergunta.
+model FormResponse {
+  id            String   @id @default(cuid())
+  formId        String
+  form          Form     @relation(fields: [formId], references: [id], onDelete: Cascade)
+  answers       Json
+  /// Usuário logado que enviou, quando houver.
+  submittedById String?
+  submittedBy   User?    @relation(fields: [submittedById], references: [id], onDelete: SetNull)
+  ip            String?
+  createdAt     DateTime @default(now())
+
+  @@index([formId, createdAt])
+}
+
 model AuditLog {
   id        String   @id @default(cuid())
   userId    String?
@@ -413,6 +456,7 @@ model AuditLog {
 model Setting {
   id                         String   @id @default("default")
   parishName                 String   @default("Pastoral de Coroinhas")
+  parishLogo                 String?
   celebrationDurationMinutes Int      @default(90)
   balanceWindowDays          Int      @default(60)
   lastAttendanceReportMonth  String?

@@ -58,6 +58,13 @@ export function sendCsv(reply: FastifyReply, filename: string, content: string) 
     .send(content)
 }
 
+export function sendXlsx(reply: FastifyReply, filename: string, content: Buffer) {
+  return reply
+    .header('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+    .header('content-disposition', `attachment; filename="${safeFilename(filename)}"`)
+    .send(content)
+}
+
 export function sendPdf(reply: FastifyReply, filename: string, content: Buffer) {
   return reply
     .header('content-type', 'application/pdf')

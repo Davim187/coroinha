@@ -66,7 +66,7 @@ function CelebrationForm() {
                   key={preset}
                   type="button"
                   onClick={() => form.setValue('title', preset, { shouldValidate: true })}
-                  className={`h-7 rounded-md border px-2.5 text-xs transition ${title === preset ? 'border-accent bg-accent-soft text-accent-strong' : 'border-line bg-surface text-ink-2 hover:border-line-strong'}`}
+                  className={`h-8 rounded-full border px-3.5 text-[13px] font-semibold transition ${title === preset ? 'border-accent bg-accent-soft text-accent-strong' : 'border-line bg-surface text-ink-2 hover:border-line-strong'}`}
                 >
                   {preset}
                 </button>

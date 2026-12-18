@@ -1,8 +1,8 @@
 import PDFDocument from 'pdfkit'
 
-export function renderPdf(draw: (doc: PDFKit.PDFDocument) => void) {
+export function renderPdf(draw: (doc: PDFKit.PDFDocument) => void, options: { layout?: 'portrait' | 'landscape' } = {}) {
   return new Promise<Buffer>((resolve, reject) => {
-    const doc = new PDFDocument({ size: 'A4', margin: 48 })
+    const doc = new PDFDocument({ size: 'A4', margin: 48, layout: options.layout ?? 'portrait' })
     const chunks: Buffer[] = []
     doc.on('data', (chunk: Buffer) => chunks.push(chunk))
     doc.on('end', () => resolve(Buffer.concat(chunks)))
@@ -18,11 +18,72 @@ export function formatDateBr(value: string) {
 }
 
 export function pdfHeading(doc: PDFKit.PDFDocument, parish: string, title: string) {
-  doc.fillColor('#0B1F3A').font('Times-Bold').fontSize(20).text(parish)
+  doc.fillColor('#3A0F17').font('Times-Bold').fontSize(20).text(parish)
   doc.moveDown(0.15)
-  doc.fillColor('#8C6E2F').font('Times-Roman').fontSize(12).text(title)
+  doc.fillColor('#84601F').font('Times-Roman').fontSize(12).text(title)
   doc.moveDown(0.4)
-  doc.strokeColor('#C4A35A').lineWidth(1).moveTo(48, doc.y).lineTo(547, doc.y).stroke()
+  const left = doc.page.margins.left
+  const right = doc.page.width - doc.page.margins.right
+  doc.strokeColor('#C4A35A').lineWidth(1).moveTo(left, doc.y).lineTo(right, doc.y).stroke()
   doc.moveDown(0.8)
-  doc.fillColor('#142033').font('Times-Roman')
+  doc.fillColor('#3A0F17').font('Times-Roman')
+}
+
+export type PdfColumn = { label: string; align?: 'left' | 'right' }
+
+/**
+ * Desenha uma tabela que quebra página sozinha, repetindo o cabeçalho.
+ * As larguras seguem o tamanho do conteúdo de cada coluna, com mínimo e máximo.
+ */
+export function pdfTable(doc: PDFKit.PDFDocument, columns: PdfColumn[], rows: string[][]) {
+  const left = doc.page.margins.left
+  const width = doc.page.width - doc.page.margins.left - doc.page.margins.right
+  const bottom = () => doc.page.height - doc.page.margins.bottom
+  const pad = 4
+  const fontSize = columns.length > 8 ? 8 : 9
+
+  const weights = columns.map((column, index) => {
+    const longest = rows.reduce((max, row) => Math.max(max, (row[index] ?? '').length), 0)
+    return Math.min(Math.max(longest, column.label.length, 4), 36)
+  })
+  const total = weights.reduce((sum, weight) => sum + weight, 0)
+  const widths = weights.map((weight) => (weight / total) * width)
+
+  const rowHeight = (cells: string[], font: string) => {
+    doc.font(font).fontSize(fontSize)
+    return Math.max(...cells.map((text, index) => doc.heightOfString(text || ' ', { width: widths[index]! - pad * 2 }))) + pad * 2
+  }
+
+  const drawRow = (cells: string[], y: number, font: string, color: string) => {
+    doc.font(font).fontSize(fontSize).fillColor(color)
+    let x = left
+    cells.forEach((text, index) => {
+      doc.text(text, x + pad, y + pad, { width: widths[index]! - pad * 2, align: columns[index]?.align ?? 'left', lineBreak: true })
+      x += widths[index]!
+    })
+  }
+
+  const labels = columns.map((column) => column.label)
+  const drawHeader = () => {
+    const height = rowHeight(labels, 'Helvetica-Bold')
+    const y = doc.y
+    doc.rect(left, y, width, height).fill('#F3EADC')
+    drawRow(labels, y, 'Helvetica-Bold', '#3A0F17')
+    doc.y = y + height
+  }
+
+  drawHeader()
+  rows.forEach((row, index) => {
+    const height = rowHeight(row, 'Helvetica')
+    if (doc.y + height > bottom()) {
+      doc.addPage()
+      drawHeader()
+    }
+    const y = doc.y
+    if (index % 2 === 1) doc.rect(left, y, width, height).fill('#FBF7F0')
+    doc.moveTo(left, y + height).lineTo(left + width, y + height).lineWidth(0.5).strokeColor('#ECDFCC').stroke()
+    drawRow(row, y, 'Helvetica', '#3A0F17')
+    doc.y = y + height
+  })
+  doc.x = left
 }

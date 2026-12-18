@@ -13,7 +13,7 @@ export function PopoverContent({ children, className, align = 'start', onOpenAut
         align={align}
         sideOffset={6}
         onOpenAutoFocus={onOpenAutoFocus}
-        className={cn('z-50 w-(--radix-popover-trigger-width) min-w-64 animate-fade rounded-xl border border-line bg-surface p-1 shadow-md', className)}
+        className={cn('z-50 w-(--radix-popover-trigger-width) min-w-64 origin-(--radix-popover-content-transform-origin) animate-menu rounded-2xl border border-line bg-surface p-1.5 shadow-md', className)}
       >
         {children}
       </PopoverPrimitive.Content>

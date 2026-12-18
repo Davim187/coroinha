@@ -5,74 +5,96 @@
 /*
  * Tokens semânticos. As classes usam os nomes (bg-surface, text-ink, border-line...)
  * e o modo escuro troca apenas os valores abaixo.
+ *
+ * Paleta: marfim no fundo, no menu e nos cartões; dourado antigo nas ações principais;
+ * bordô só nos detalhes (item ativo, seleção); tinta vinho-escura no texto.
  */
 :root {
-  --bg: #f4f5f8;
-  --surface: #ffffff;
-  --surface-2: #eef1f6;
-  --surface-3: #e4e8f0;
-  --ink: #111b2e;
-  --ink-2: #34425a;
-  --muted: #66738a;
-  --line: #e1e6ee;
-  --line-strong: #c9d1dd;
+  --bg: #f3eadc;
+  --surface: #fffcf7;
+  --surface-2: #f7efe3;
+  --surface-3: #efe3d1;
+  --ink: #3a0f17;
+  --ink-2: #5c3036;
+  --muted: #7a5953;
+  --line: #ecdfcc;
+  --line-strong: #dccab1;
 
-  --brand: #0e2546;
-  --brand-hover: #173563;
-  --brand-ink: #f6f2e8;
-  --brand-soft: #e7ecf5;
+  --brand: #7b1626;
+  --brand-hover: #8f1d30;
+  --brand-ink: #fff6ea;
+  --brand-soft: #f6e3df;
 
-  --accent: #b08a3e;
-  --accent-strong: #8a6a2b;
-  --accent-soft: #f6efdf;
+  --accent: #c8994a;
+  --accent-hover: #d3a75b;
+  --accent-ink: #3a0f17;
+  --accent-strong: #84601f;
+  --accent-soft: #f6e9d0;
 
-  --success: #1f7a54;
-  --success-soft: #e3f3eb;
-  --warning: #a2620b;
-  --warning-soft: #fcf0dc;
-  --danger: #b42c2c;
-  --danger-soft: #fbe6e6;
+  --success: #2f6b40;
+  --success-soft: #e4efe2;
+  --warning: #93600f;
+  --warning-soft: #f8ecd6;
+  --danger: #b3261e;
+  --danger-soft: #fbe5e1;
 
-  --shadow-color: 218 40% 20%;
-  --ring: #2b4f86;
+  /* Trilho lateral (menu): marfim, com dourado nos ícones. */
+  --rail: #fffaf2;
+  --rail-deep: #f7eddc;
+  --rail-ink: #3a0f17;
+  --rail-muted: #7a5953;
+  --rail-line: #ecdfcc;
+  --rail-gold: #8a6420;
+
+  --shadow-color: 30 35% 25%;
+  --ring: #7b1626;
   color-scheme: light;
 }
 
 .dark {
-  --bg: #0b1220;
-  --surface: #111a2b;
-  --surface-2: #172236;
-  --surface-3: #1e2b43;
-  --ink: #e9edf5;
-  --ink-2: #c3ccdb;
-  --muted: #8d9ab0;
-  --line: #233149;
-  --line-strong: #31415e;
+  --bg: #160a0d;
+  --surface: #231318;
+  --surface-2: #2d1a20;
+  --surface-3: #3a2229;
+  --ink: #f6eadb;
+  --ink-2: #dcc8b6;
+  --muted: #ab918a;
+  --line: #36222a;
+  --line-strong: #4b2f37;
 
-  --brand: #d9c08a;
-  --brand-hover: #e6cf9c;
-  --brand-ink: #10192a;
-  --brand-soft: #1d2a42;
+  --brand: #a3283b;
+  --brand-hover: #b53246;
+  --brand-ink: #fff6ea;
+  --brand-soft: #3b1920;
 
-  --accent: #d0b06c;
-  --accent-strong: #e2c587;
-  --accent-soft: #2a2618;
+  --accent: #d6ad62;
+  --accent-hover: #e2bd77;
+  --accent-ink: #2a0a10;
+  --accent-strong: #e8c787;
+  --accent-soft: #3a2a17;
 
-  --success: #5cc795;
-  --success-soft: #12302a;
-  --warning: #e6ad55;
-  --warning-soft: #33270f;
-  --danger: #f07a7a;
-  --danger-soft: #3a1a1f;
+  --success: #79c793;
+  --success-soft: #16291c;
+  --warning: #e5b35e;
+  --warning-soft: #33250f;
+  --danger: #f28b80;
+  --danger-soft: #3d1a1a;
 
-  --shadow-color: 222 60% 3%;
-  --ring: #d9c08a;
+  --rail: #1f1216;
+  --rail-deep: #2a181e;
+  --rail-ink: #f6eadb;
+  --rail-muted: #ab918a;
+  --rail-line: #36222a;
+  --rail-gold: #d6ad62;
+
+  --shadow-color: 20 50% 3%;
+  --ring: #d6ad62;
   color-scheme: dark;
 }
 
 @theme inline {
-  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-serif: 'Newsreader', Georgia, serif;
+  --font-sans: 'Source Sans 3 Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Cinzel Variable', 'Trajan Pro', Georgia, serif;
 
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -88,6 +110,8 @@
   --color-brand-ink: var(--brand-ink);
   --color-brand-soft: var(--brand-soft);
   --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
   --color-accent-strong: var(--accent-strong);
   --color-accent-soft: var(--accent-soft);
   --color-success: var(--success);
@@ -96,23 +120,38 @@
   --color-warning-soft: var(--warning-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
+  --color-rail: var(--rail);
+  --color-rail-deep: var(--rail-deep);
+  --color-rail-ink: var(--rail-ink);
+  --color-rail-muted: var(--rail-muted);
+  --color-rail-line: var(--rail-line);
+  --color-rail-gold: var(--rail-gold);
   --color-ring: var(--ring);
 
-  --shadow-xs: 0 1px 2px hsl(var(--shadow-color) / 0.06);
-  --shadow-sm: 0 1px 2px hsl(var(--shadow-color) / 0.05), 0 2px 6px -2px hsl(var(--shadow-color) / 0.08);
-  --shadow-md: 0 2px 4px hsl(var(--shadow-color) / 0.05), 0 12px 28px -12px hsl(var(--shadow-color) / 0.22);
-  --shadow-lg: 0 4px 8px hsl(var(--shadow-color) / 0.06), 0 24px 56px -20px hsl(var(--shadow-color) / 0.35);
+  --radius-card: 1.5rem;
+  --radius-field: 1rem;
 
-  --animate-rise: rise 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  --shadow-xs: 0 1px 2px hsl(var(--shadow-color) / 0.06);
+  --shadow-sm: 0 1px 2px hsl(var(--shadow-color) / 0.04), 0 4px 12px -4px hsl(var(--shadow-color) / 0.1);
+  --shadow-md: 0 2px 4px hsl(var(--shadow-color) / 0.05), 0 14px 32px -14px hsl(var(--shadow-color) / 0.26);
+  --shadow-lg: 0 4px 10px hsl(var(--shadow-color) / 0.06), 0 28px 60px -22px hsl(var(--shadow-color) / 0.4);
+
+  --animate-rise: rise 0.36s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   --animate-fade: fade 0.18s ease-out backwards;
-  --animate-sheet: sheet 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-  --animate-pop: pop 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  --animate-sheet: sheet 0.32s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  --animate-drawer: drawer 0.32s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  --animate-pop: pop 0.2s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  --animate-menu: menu 0.16s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  --animate-bubble: bubble 0.22s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  --animate-hop: hop 0.6s cubic-bezier(0.3, 0, 0.2, 1) 3;
+  --animate-breathe: breathe 1.8s linear infinite;
+  --animate-sparkle: sparkle 0.9s ease-out infinite;
 }
 
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(8px);
   }
 }
 
@@ -128,10 +167,67 @@
   }
 }
 
+@keyframes drawer {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
 @keyframes pop {
   from {
     opacity: 0;
     transform: translate(-50%, -48%) scale(0.97);
+  }
+}
+
+/* São Tarcísio: respiração de um pixel, pulo de alegria, brilhos e balão. */
+@keyframes breathe {
+  0%,
+  49% {
+    transform: translateY(0);
+  }
+  50%,
+  100% {
+    transform: translateY(var(--pixel, 3px));
+  }
+}
+
+@keyframes hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-14px);
+  }
+}
+
+@keyframes sparkle {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) rotate(0deg);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.6) rotate(90deg) translateY(-8px);
+  }
+}
+
+@keyframes bubble {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.94);
+  }
+}
+
+@keyframes menu {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
   }
 }
 
@@ -140,6 +236,7 @@
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
@@ -148,7 +245,8 @@
     background: var(--bg);
     color: var(--ink);
     font-family: var(--font-sans);
-    font-feature-settings: 'ss01', 'cv11';
+    font-size: 15px;
+    caret-color: var(--brand);
   }
 
   h1,
@@ -162,12 +260,17 @@
   }
 
   ::selection {
-    background: color-mix(in oklab, var(--accent) 30%, transparent);
+    background: color-mix(in oklab, var(--accent) 38%, transparent);
+    color: var(--ink);
   }
 
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
+  }
+
+  a {
+    text-underline-offset: 3px;
   }
 
   * {
@@ -189,10 +292,19 @@
   }
 }
 
+/* Títulos em capitais romanas, como nos cartazes da pastoral. */
 @utility font-display {
   font-family: var(--font-serif);
-  font-weight: 560;
-  letter-spacing: -0.015em;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+/* Números grandes (totais, contagens, datas) na fonte da interface. */
+@utility font-figure {
+  font-family: var(--font-sans);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 @utility tabular {
@@ -201,10 +313,40 @@
 
 @utility eyebrow {
   font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-weight: 700;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
+}
+
+/*
+ * Item ativo do menu: uma pílula marfim que atravessa o trilho bordô e se funde ao fundo
+ * da página, com cantos invertidos acima e abaixo.
+ */
+@utility rail-tab {
+  position: relative;
+  background: var(--bg);
+  color: var(--ink);
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    pointer-events: none;
+  }
+
+  &::before {
+    top: -1.25rem;
+    background: radial-gradient(circle at 0 0, transparent 1.25rem, var(--bg) calc(1.25rem + 0.5px));
+  }
+
+  &::after {
+    bottom: -1.25rem;
+    background: radial-gradient(circle at 0 100%, transparent 1.25rem, var(--bg) calc(1.25rem + 0.5px));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

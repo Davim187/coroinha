@@ -1,4 +1,4 @@
-import type { AuditView } from '@coroinha/contracts'
+import type { AuditView, BrandView } from '@coroinha/contracts'
 import { settingsSchema } from '@coroinha/validators'
 import type { FastifyInstance } from 'fastify'
 import { loadSettings, presentSettings } from '../../lib/settings.js'
@@ -9,6 +9,13 @@ export async function settingsRoutes(app: FastifyInstance) {
     '/api/settings',
     guard('authenticated', async ({ prisma }) => presentSettings(await loadSettings(prisma))),
   )
+
+  // Rota pública (liberada em app.ts): o login e os formulários mostram a identidade da paróquia.
+  app.get('/api/public/brand', async (request, reply): Promise<BrandView> => {
+    const settings = await loadSettings(request.server.prisma)
+    reply.header('Cache-Control', 'public, max-age=300')
+    return { parishName: settings.parishName, parishLogo: settings.parishLogo }
+  })
 
   app.patch(
     '/api/settings',

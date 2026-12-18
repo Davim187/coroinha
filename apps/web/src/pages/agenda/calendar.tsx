@@ -54,10 +54,10 @@ export function AgendaPage() {
           </Can>
         }
       />
-      <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
-        <section className="rounded-xl border border-line bg-surface shadow-xs">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_340px]">
+        <section className="rounded-card border border-line/70 bg-surface shadow-sm dark:border-line">
           <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
-            <h2 className="font-display text-[22px] text-ink first-letter:uppercase">{monthLabel(month)}</h2>
+            <h2 className="text-[19px] font-bold text-ink first-letter:uppercase">{monthLabel(month)}</h2>
             <div className="flex items-center gap-1">
               {month !== currentMonth() ? (
                 <Button variant="ghost" size="sm" onClick={() => set({ month: currentMonth(), day: '' })}>
@@ -120,7 +120,7 @@ export function AgendaPage() {
         <aside className="space-y-6">
           <div>
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-display text-[20px] text-ink">{selected ? `Dia ${Number(values.day)}` : 'Neste mês'}</h2>
+              <h2 className="text-[19px] font-bold text-ink">{selected ? `Dia ${Number(values.day)}` : 'Neste mês'}</h2>
               {selected ? (
                 <Button variant="ghost" size="sm" onClick={() => set({ day: '' })}>
                   Ver o mês
@@ -141,7 +141,7 @@ export function AgendaPage() {
           </div>
           {upcoming.data?.items.length ? (
             <div>
-              <h2 className="mb-3 font-display text-[20px] text-ink">Próximas</h2>
+              <h2 className="mb-3 text-[19px] font-bold text-ink">Próximas</h2>
               <ul className="space-y-2">
                 {upcoming.data.items.map((item) => (
                   <MeetingItem key={item.id} item={item} />
@@ -158,7 +158,7 @@ export function AgendaPage() {
 function MeetingItem({ item }: { item: MeetingSummary }) {
   return (
     <li>
-      <Link to={`/agenda/${item.id}`} className="flex items-center gap-3 rounded-xl border border-line bg-surface p-3 shadow-xs transition hover:border-line-strong">
+      <Link to={`/agenda/${item.id}`} className="flex items-center gap-3 rounded-card border border-line/70 bg-surface p-3 shadow-sm dark:border-line transition hover:border-line-strong">
         <DateTile date={item.date} muted={item.status !== 'SCHEDULED'} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium text-ink">{item.title}</span>

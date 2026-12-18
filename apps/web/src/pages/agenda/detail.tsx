@@ -123,7 +123,7 @@ function Detail({ meeting }: { meeting: MeetingDetail }) {
         }
       />
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_300px]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_300px]">
         <div className="space-y-5">
           <TextBlock title="Pauta" text={meeting.agenda} empty="Nenhuma pauta registrada." />
           <TextBlock title="Decisões e encaminhamentos" text={meeting.decisions} empty="Registre aqui o que foi decidido, editando a reunião." />
@@ -134,7 +134,7 @@ function Detail({ meeting }: { meeting: MeetingDetail }) {
             <CardHeader title="Presença dos coroinhas" />
             <div className="px-5 pb-5">
               <p className="tabular text-sm text-ink">
-                <span className="font-display text-2xl">{meeting.attendanceCounted}</span>
+                <span className="font-figure text-2xl">{meeting.attendanceCounted}</span>
                 <span className="text-muted"> de {meeting.attendanceTotal} registrados</span>
               </p>
               <Progress className="mt-2" value={meeting.attendanceTotal ? (meeting.attendanceCounted / meeting.attendanceTotal) * 100 : 0} />

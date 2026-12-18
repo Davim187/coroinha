@@ -276,12 +276,12 @@ function Builder({ celebration }: { celebration: CelebrationDetail }) {
         }
       />
 
-      <div className="mb-6 grid gap-5 rounded-xl border border-line bg-surface p-5 shadow-xs lg:grid-cols-[1fr_auto] lg:items-center">
+      <div className="mb-6 grid grid-cols-1 gap-5 rounded-card border border-line/70 bg-surface p-5 shadow-sm dark:border-line lg:grid-cols-[1fr_auto] lg:items-center">
         <Stepper status={celebration.status} />
         <div className="flex flex-wrap items-center gap-4 border-t border-line pt-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
           <div className="min-w-36">
             <p className="tabular text-sm text-ink">
-              <span className="font-display text-2xl">{filled}</span>
+              <span className="font-figure text-2xl">{filled}</span>
               <span className="text-muted"> de {enabled.length} funções</span>
             </p>
             <Progress className="mt-1.5" value={enabled.length ? (filled / enabled.length) * 100 : 0} tone={filled === enabled.length ? 'success' : 'accent'} />
@@ -306,7 +306,7 @@ function Builder({ celebration }: { celebration: CelebrationDetail }) {
                     return (
                       <Checkbox
                         key={role.role}
-                        className="rounded-lg px-2 py-1.5 hover:bg-surface-2"
+                        className="rounded-xl px-2 py-1.5 hover:bg-surface-2"
                         checked={role.enabled}
                         disabled={toggleRole.isPending || (role.enabled && assigned)}
                         onChange={() => toggleRole.mutate(role.role)}
@@ -323,14 +323,14 @@ function Builder({ celebration }: { celebration: CelebrationDetail }) {
       </div>
 
       {locked ? (
-        <div className="mb-5 flex items-center gap-2.5 rounded-lg bg-surface-2 px-4 py-3 text-sm text-ink-2">
+        <div className="mb-5 flex items-center gap-2.5 rounded-2xl bg-surface-2 px-5 py-3.5 text-sm text-ink-2">
           <Lock className="size-4 text-muted" />
           Escala concluída. Para mudar nomes ou funções, reabra pelo menu de ações.
         </div>
       ) : null}
 
       {celebration.balanceAlerts.length ? (
-        <div className="mb-5 flex gap-3 rounded-lg border border-warning/25 bg-warning-soft px-4 py-3 text-sm text-warning">
+        <div className="mb-5 flex gap-3 rounded-2xl border border-warning/25 bg-warning-soft px-5 py-3.5 text-sm text-warning">
           <TriangleAlert className="mt-0.5 size-4 shrink-0" />
           <div className="space-y-1">
             {celebration.balanceAlerts.map((alert) => (
@@ -340,14 +340,14 @@ function Builder({ celebration }: { celebration: CelebrationDetail }) {
         </div>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {ROLE_GROUPS.map((group) => {
           const roles = group.roles.filter((role) => enabled.includes(role))
           if (!roles.length) return null
           return (
             <section key={group.id}>
-              <h2 className="mb-3 font-display text-[22px] text-ink">{group.title}</h2>
-              <div className="grid gap-2.5">
+              <h2 className="mb-3 text-[19px] font-bold text-ink">{group.title}</h2>
+              <div className="grid grid-cols-1 gap-2.5">
                 {roles.map((role) => {
                   const slot = slots[role]
                   const assignment = celebration.assignments.find((item) => item.role === role)
@@ -359,7 +359,7 @@ function Builder({ celebration }: { celebration: CelebrationDetail }) {
                     <div
                       key={role}
                       className={cn(
-                        'rounded-xl border bg-surface p-3.5 shadow-xs transition-colors',
+                        'rounded-2xl border bg-surface p-4 shadow-xs transition-colors',
                         slot ? 'border-line' : 'border-dashed border-line-strong bg-surface/50',
                       )}
                     >
@@ -405,7 +405,7 @@ function Builder({ celebration }: { celebration: CelebrationDetail }) {
       </div>
 
       {celebration.notes ? (
-        <div className="mt-6 rounded-xl bg-surface-2 px-5 py-4">
+        <div className="mt-6 rounded-2xl bg-surface-2 px-5 py-4">
           <p className="eyebrow">Observações</p>
           <p className="mt-1 text-sm whitespace-pre-wrap text-ink-2">{celebration.notes}</p>
         </div>
@@ -430,7 +430,7 @@ function Builder({ celebration }: { celebration: CelebrationDetail }) {
       <Dialog open={proposals !== null} onOpenChange={(open) => !open && setProposals(null)}>
         <DialogContent title="Sugestão para as vagas" description="Prioriza quem serviu menos nos últimos dias e evita conflito de horário. Nada é salvo até você confirmar.">
           {proposals?.length ? (
-            <ul className="mb-5 divide-y divide-line rounded-lg border border-line">
+            <ul className="mb-5 divide-y divide-line rounded-2xl border border-line">
               {proposals.map((item) => (
                 <li key={item.role} className="px-3.5 py-2.5 text-sm">
                   <div className="flex justify-between gap-3">
@@ -518,7 +518,7 @@ function DuplicateDialog({ celebration, open, onOpenChange }: { celebration: Cel
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent title="Duplicar escala" description="A cópia nasce em preparação, com as mesmas funções disponíveis.">
-        <form className="grid gap-4" onSubmit={form.handleSubmit((values) => duplicate.mutate(values))}>
+        <form className="grid grid-cols-1 gap-4" onSubmit={form.handleSubmit((values) => duplicate.mutate(values))}>
           <Field label="Nome" error={form.formState.errors.title?.message}>
             <Input {...form.register('title')} />
           </Field>

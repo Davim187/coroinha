@@ -65,6 +65,26 @@ export type TransactionType = (typeof TRANSACTION_TYPES)[number]
 export const MEETING_STATUSES = ['SCHEDULED', 'HELD', 'CANCELLED'] as const
 export type MeetingStatus = (typeof MEETING_STATUSES)[number]
 
+export const FORM_STATUSES = ['DRAFT', 'OPEN', 'CLOSED'] as const
+export type FormStatus = (typeof FORM_STATUSES)[number]
+
+export const FORM_FIELD_TYPES = [
+  'SHORT_TEXT',
+  'LONG_TEXT',
+  'NUMBER',
+  'MONEY',
+  'DATE',
+  'PHONE',
+  'EMAIL',
+  'SELECT',
+  'MULTI',
+  'YES_NO',
+] as const
+export type FormFieldType = (typeof FORM_FIELD_TYPES)[number]
+
+/** Tipos de pergunta que oferecem uma lista de opções. */
+export const FORM_CHOICE_TYPES: readonly FormFieldType[] = ['SELECT', 'MULTI']
+
 export const PERMISSIONS = [
   'coroinhas.read',
   'coroinhas.write',
@@ -78,6 +98,8 @@ export const PERMISSIONS = [
   'fundraising.write',
   'meetings.read',
   'meetings.write',
+  'forms.read',
+  'forms.write',
   'reports.read',
   'users.manage',
   'settings.manage',
@@ -97,6 +119,8 @@ export const PERMISSION_LABELS: Record<Permission, string> = {
   'fundraising.write': 'Registrar arrecadações e lançamentos',
   'meetings.read': 'Consultar a agenda',
   'meetings.write': 'Organizar reuniões',
+  'forms.read': 'Consultar formulários e respostas',
+  'forms.write': 'Criar formulários e gerenciar respostas',
   'reports.read': 'Consultar e exportar relatórios',
   'users.manage': 'Gerenciar usuários e permissões',
   'settings.manage': 'Alterar configurações gerais',
@@ -115,6 +139,8 @@ export const DEFAULT_PERMISSIONS: Record<UserRole, Permission[]> = {
     'attendance.write',
     'meetings.read',
     'meetings.write',
+    'forms.read',
+    'forms.write',
     'reports.read',
   ],
 }
@@ -160,6 +186,25 @@ export const MEETING_STATUS_LABELS: Record<MeetingStatus, string> = {
   SCHEDULED: 'Agendada',
   HELD: 'Realizada',
   CANCELLED: 'Cancelada',
+}
+
+export const FORM_STATUS_LABELS: Record<FormStatus, string> = {
+  DRAFT: 'Rascunho',
+  OPEN: 'Recebendo respostas',
+  CLOSED: 'Encerrado',
+}
+
+export const FORM_FIELD_LABELS: Record<FormFieldType, string> = {
+  SHORT_TEXT: 'Texto curto',
+  LONG_TEXT: 'Texto longo',
+  NUMBER: 'Número',
+  MONEY: 'Valor em reais',
+  DATE: 'Data',
+  PHONE: 'Telefone',
+  EMAIL: 'E-mail',
+  SELECT: 'Escolha única',
+  MULTI: 'Múltipla escolha',
+  YES_NO: 'Sim ou não',
 }
 
 export const TRANSACTION_LABELS: Record<TransactionType, string> = {
@@ -422,6 +467,53 @@ export type MeetingAttendanceView = {
   items: MeetingAttendanceItem[]
 }
 
+export type FormField = {
+  id: string
+  type: FormFieldType
+  label: string
+  help: string | null
+  required: boolean
+  options: string[]
+}
+
+/** Resposta de uma pergunta: texto, ou lista para múltipla escolha. */
+export type FormAnswer = string | string[]
+export type FormAnswers = Record<string, FormAnswer>
+
+export type FormSummary = {
+  id: string
+  title: string
+  description: string | null
+  slug: string
+  status: FormStatus
+  fieldCount: number
+  responseCount: number
+  lastResponseAt: string | null
+  updatedAt: string
+}
+
+export type FormDetail = FormSummary & {
+  fields: FormField[]
+  successMessage: string | null
+  createdBy: string | null
+}
+
+export type FormResponseView = {
+  id: string
+  createdAt: string
+  submittedBy: string | null
+  answers: FormAnswers
+}
+
+/** O que a página pública recebe para montar o formulário. */
+export type PublicFormView = {
+  title: string
+  description: string | null
+  parishName: string
+  parishLogo: string | null
+  fields: FormField[]
+}
+
 export type DashboardData = {
   parishName: string
   coroinhasActive: number
@@ -439,8 +531,16 @@ export type DashboardData = {
   participationChart: { name: string; count: number }[]
 }
 
+/** Identidade da paróquia mostrada no menu, no login e nos formulários públicos. */
+export type BrandView = {
+  parishName: string
+  /** Imagem em data URL (PNG, JPEG ou WebP), ou null quando não há logo. */
+  parishLogo: string | null
+}
+
 export type SettingsView = {
   parishName: string
+  parishLogo: string | null
   celebrationDurationMinutes: number
   balanceWindowDays: number
 }

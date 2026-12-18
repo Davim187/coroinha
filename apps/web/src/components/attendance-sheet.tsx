@@ -76,7 +76,7 @@ export function AttendanceSheet({
         ) : null}
       </div>
 
-      <ul className="overflow-hidden rounded-xl border border-line bg-surface shadow-xs">
+      <ul className="overflow-hidden rounded-card border border-line/70 bg-surface shadow-sm dark:border-line">
         {items.map((item) => (
           <li key={item.id} className={cn('border-b border-line px-4 py-3 last:border-0', !item.status && 'bg-warning-soft/30')}>
             <div className="flex flex-col gap-3 md:flex-row md:items-center">
@@ -88,7 +88,7 @@ export function AttendanceSheet({
                 </div>
               </div>
               <div className="flex items-center gap-1.5">
-                <div role="radiogroup" aria-label={`Presença de ${item.name}`} className="grid flex-1 grid-cols-4 gap-1 rounded-lg bg-surface-2 p-0.5 md:flex-none">
+                <div role="radiogroup" aria-label={`Presença de ${item.name}`} className="grid flex-1 grid-cols-4 gap-1 rounded-full bg-surface-2 p-1 md:flex-none">
                   {order.map((status) => {
                     const checked = item.status === status
                     return (
@@ -100,7 +100,7 @@ export function AttendanceSheet({
                         disabled={readOnly}
                         onClick={() => update(item.id, { status })}
                         className={cn(
-                          'h-8 rounded-md px-2.5 text-[12.5px] font-medium transition-colors disabled:cursor-default',
+                          'h-10 rounded-full px-3 text-[13px] font-semibold transition-colors disabled:cursor-default md:h-9',
                           checked ? activeTone[status] : 'text-muted hover:bg-surface hover:text-ink',
                         )}
                       >

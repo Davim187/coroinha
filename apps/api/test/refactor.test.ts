@@ -138,5 +138,25 @@ describe('painel e relatórios', () => {
     const exported = await call('GET', '/api/reports/escalas?format=csv')
     expect(exported.headers['content-type']).toContain('text/csv')
     expect(exported.body).toContain('Librífero')
+
+    // Só as colunas escolhidas, na ordem pedida; chave desconhecida é ignorada.
+    const picked = await call('GET', '/api/reports/escalas?format=csv&columns=coroinha,funcao,inexistente')
+    expect(picked.body.split('\n')[0]).toBe('\uFEFF"Coroinha";"Função"')
+    expect(picked.body).not.toContain('Celebração')
+
+    // Data em DD/MM/AAAA nos arquivos.
+    const dated = await call('GET', '/api/reports/escalas?format=csv&columns=data')
+    expect(dated.body).toContain('"05/01/2020"')
+
+    const pdf = await call('GET', '/api/reports/escalas?format=pdf&columns=celebracao,data,funcao,coroinha')
+    expect(pdf.statusCode).toBe(200)
+    expect(pdf.headers['content-type']).toBe('application/pdf')
+    expect(pdf.rawPayload.subarray(0, 5).toString()).toBe('%PDF-')
+
+    const xlsx = await call('GET', '/api/reports/escalas?format=xlsx&from=2020-01-01&to=2020-01-31')
+    expect(xlsx.statusCode).toBe(200)
+    expect(xlsx.headers['content-type']).toContain('spreadsheetml.sheet')
+    expect(xlsx.headers['content-disposition']).toContain('escalas-2020-01-01-a-2020-01-31.xlsx')
+    expect(xlsx.rawPayload.subarray(0, 2).toString()).toBe('PK')
   })
 })

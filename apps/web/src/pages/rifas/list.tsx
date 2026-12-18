@@ -23,7 +23,7 @@ function RaffleCard({ item }: { item: RaffleListItem }) {
   return (
     <Link
       to={`/rifas/${item.id}`}
-      className="group flex flex-col rounded-xl border border-line bg-surface p-5 shadow-xs transition hover:-translate-y-px hover:border-line-strong hover:shadow-sm"
+      className="group flex flex-col rounded-card border border-line/70 bg-surface p-5 shadow-sm dark:border-line transition hover:-translate-y-0.5 hover:shadow-md"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -35,7 +35,7 @@ function RaffleCard({ item }: { item: RaffleListItem }) {
       <div className="mt-5 flex items-end justify-between gap-3">
         <div>
           <p className="text-xs text-muted">Arrecadado</p>
-          <p className="tabular font-display text-[26px] leading-tight text-ink">{formatMoney(summary.amountTotal)}</p>
+          <p className="tabular font-figure text-[26px] leading-tight text-ink">{formatMoney(summary.amountTotal)}</p>
         </div>
         <p className="tabular pb-1 text-right text-xs text-muted">
           {summary.ticketsDistributed} cartelas entregues
@@ -106,7 +106,7 @@ export function RafflesPage() {
           />
         }
       >
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {query.data?.items.map((item) => (
             <RaffleCard key={item.id} item={item} />
           ))}
