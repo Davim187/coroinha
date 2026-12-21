@@ -60,12 +60,10 @@ function TemplatePicker({ onPick }: { onPick: (id: string) => void }) {
             key={template.id}
             type="button"
             onClick={() => onPick(template.id)}
-            className="flex flex-col items-start rounded-card border border-line/70 bg-surface p-5 text-left shadow-sm dark:border-line transition hover:-translate-y-0.5 hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/25 focus-visible:outline-none"
+            className="panel flex flex-col items-start p-5 text-left transition-colors hover:border-link/60 hover:bg-surface-2/50 focus-visible:ring-3 focus-visible:ring-ring/25 focus-visible:outline-none"
           >
-            <span className="mb-4 grid size-11 place-items-center rounded-full bg-accent-soft text-accent-strong">
-              <FileText className="size-5" strokeWidth={1.75} />
-            </span>
-            <span className="text-[15px] font-semibold text-ink">{template.title}</span>
+            <FileText className="mb-4 size-6 text-link" strokeWidth={1.75} />
+            <span className="text-base font-semibold text-ink">{template.title}</span>
             <span className="mt-1 text-sm text-muted">{template.description}</span>
           </button>
         ))}
@@ -180,7 +178,7 @@ function Builder({ id, initial, responseCount }: { id?: string; initial: FormDra
         }
       />
       {id && responseCount > 0 ? (
-        <p className="mb-6 rounded-2xl border border-warning/25 bg-warning-soft px-4 py-3 text-sm text-ink-2">
+        <p className="mb-6 rounded-field bg-warning-soft px-4 py-3 text-sm text-ink-2">
           Este formulário já tem {responseCount} {responseCount === 1 ? 'resposta' : 'respostas'}. Ao remover uma pergunta, as respostas dela deixam de aparecer.
         </p>
       ) : null}
@@ -227,7 +225,7 @@ function Builder({ id, initial, responseCount }: { id?: string; initial: FormDra
           <section className="py-7">
             <div className="mb-4 flex items-end justify-between gap-3">
               <div>
-                <h2 className="text-[15px] font-semibold text-ink">Perguntas</h2>
+                <h2 className="text-base font-semibold text-ink">Perguntas</h2>
                 <p className="mt-1 text-sm text-muted">Na ordem em que aparecem para quem responde.</p>
               </div>
             </div>
@@ -240,7 +238,7 @@ function Builder({ id, initial, responseCount }: { id?: string; initial: FormDra
                   <li key={field.id}>
                     <Card className={cn('p-4 sm:p-5', error && 'border-danger/50')}>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="tabular grid size-7 shrink-0 place-items-center rounded-full bg-surface-2 text-xs font-semibold text-ink-2">{index + 1}</span>
+                        <span className="tabular grid size-7 shrink-0 place-items-center rounded-mark bg-surface-2 text-sm font-semibold text-ink-2">{index + 1}</span>
                         <Select aria-label="Tipo da pergunta" className="w-48" value={field.type} onChange={(event) => changeType(field, event.target.value as FormFieldType)}>
                           {FORM_FIELD_TYPES.map((type) => (
                             <option key={type} value={type}>
@@ -293,7 +291,7 @@ function Builder({ id, initial, responseCount }: { id?: string; initial: FormDra
                           </Field>
                         ) : null}
                       </div>
-                      {error ? <p className="mt-3 text-xs text-danger">{error}</p> : null}
+                      {error ? <p className="mt-3 text-sm text-danger">{error}</p> : null}
                     </Card>
                   </li>
                 )

@@ -82,11 +82,11 @@ export function FormsPage() {
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {query.data?.items.map((item) => (
-            <article key={item.id} className="relative flex flex-col rounded-card border border-line/70 bg-surface p-5 shadow-sm dark:border-line transition hover:-translate-y-0.5 hover:shadow-md">
+            <article key={item.id} className="relative flex flex-col panel p-5 transition-colors hover:border-link/60 hover:bg-surface-2/50">
               <div className="flex items-start justify-between gap-3">
                 <Link to={`/formularios/${item.id}`} className="min-w-0 after:absolute after:inset-0">
-                  <p className="truncate text-[15px] font-semibold text-ink">{item.title}</p>
-                  <p className="mt-0.5 text-[13px] text-muted">{plural(item.fieldCount, 'pergunta', 'perguntas')}</p>
+                  <p className="truncate text-base font-semibold text-ink">{item.title}</p>
+                  <p className="mt-0.5 text-sm text-muted">{plural(item.fieldCount, 'pergunta', 'perguntas')}</p>
                 </Link>
                 <StatusBadge kind="form" value={item.status} />
               </div>
@@ -94,9 +94,9 @@ export function FormsPage() {
               <div className="mt-auto flex items-end justify-between gap-3 pt-5">
                 <div>
                   <p className="tabular font-figure text-[26px] leading-tight text-ink">{item.responseCount}</p>
-                  <p className="text-xs text-muted">
+                  <p className="text-sm text-muted">
                     {item.responseCount === 1 ? 'resposta' : 'respostas'}
-                    {item.lastResponseAt ? ` · última em ${formatDateTime(item.lastResponseAt)}` : ''}
+                    {item.lastResponseAt ? `, última em ${formatDateTime(item.lastResponseAt)}` : ''}
                   </p>
                 </div>
                 {item.status === 'OPEN' ? (

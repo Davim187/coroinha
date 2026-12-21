@@ -63,7 +63,7 @@ export function CoroinhasPage() {
           options={Object.entries(views).map(([value, item]) => ({ value: value as View, label: item.label }))}
           className="overflow-x-auto"
         />
-        {query.data ? <span className="tabular text-[13px] text-muted sm:ml-auto">{query.data.total} no total</span> : null}
+        {query.data ? <span className="tabular text-sm text-muted sm:ml-auto">{query.data.total} no total</span> : null}
       </Toolbar>
       <QueryBoundary
         query={query}
@@ -107,8 +107,8 @@ export function CoroinhasPage() {
               >
                 <Td>
                   <Link to={`/coroinhas/${person.id}`} className="flex items-center gap-3 font-medium text-ink outline-none" onClick={(event) => event.stopPropagation()}>
-                    <Avatar name={person.fullName} className="size-8 text-xs" />
-                    <span className="truncate">{person.fullName}</span>
+                    <Avatar name={person.fullName} className="size-8 text-sm" />
+                    <span className="leading-snug">{person.fullName}</span>
                   </Link>
                 </Td>
                 <Td className="tabular hidden text-ink-2 md:table-cell">{person.birthDate ? `${ageFrom(person.birthDate)} anos` : <span className="text-muted">—</span>}</Td>

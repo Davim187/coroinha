@@ -1,12 +1,12 @@
 import { cn } from '@/lib/utils'
 
-/* Tons tirados dos paramentos: bordô, dourado, verde litúrgico, roxo do advento e marfim. */
+/* Os cinco tons litúrgicos, os mesmos que marcam os dias nas escalas. */
 const palettes = [
-  'bg-[#f6e3df] text-[#7b1626] dark:bg-[#3b1920] dark:text-[#f0b9b5]',
-  'bg-[#f6e9d0] text-[#7a5718] dark:bg-[#3a2a17] dark:text-[#e8c787]',
-  'bg-[#e4efe2] text-[#2f6b40] dark:bg-[#16291c] dark:text-[#9fd6ae]',
-  'bg-[#ece3f0] text-[#5b2a6e] dark:bg-[#2a1932] dark:text-[#d2b3e0]',
-  'bg-[#efe3d1] text-[#5c3036] dark:bg-[#3a2229] dark:text-[#dcc8b6]',
+  'bg-brand-soft text-link',
+  'bg-accent-soft text-accent-strong',
+  'bg-lit-verde-soft text-lit-verde-ink',
+  'bg-lit-roxo-soft text-lit-roxo-ink',
+  'bg-lit-rosa-soft text-lit-rosa-ink',
 ]
 
 export function initials(name: string) {
@@ -26,7 +26,7 @@ export function Avatar({ name, className }: { name: string; className?: string }
   return (
     <span
       aria-hidden
-      className={cn('inline-grid size-9 shrink-0 place-items-center rounded-full text-[13px] font-bold', palettes[hash(name) % palettes.length], className)}
+      className={cn('inline-grid size-9 shrink-0 place-items-center rounded-field text-[13px] font-bold', palettes[hash(name) % palettes.length], className)}
     >
       {initials(name)}
     </span>

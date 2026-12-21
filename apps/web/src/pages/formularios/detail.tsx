@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useCan } from '@/components/access'
 import { ConfirmDialog, useConfirm } from '@/components/confirm'
-import { DescriptionList, Stat, Table, Td, Th } from '@/components/data'
+import { DescriptionList, Figures, Table, Td, Th } from '@/components/data'
 import { PageHeader, SectionTitle } from '@/components/layout'
 import { Pager } from '@/components/pager'
 import { SearchBox } from '@/components/search-box'
@@ -102,7 +102,7 @@ function Detail({ form }: { form: FormDetail }) {
             ) : null}
             <DropdownMenu>
               <DropdownTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label="Mais ações">
+                <Button variant="outline" size="icon" aria-label="Mais ações">
                   <MoreHorizontal />
                 </Button>
               </DropdownTrigger>
@@ -129,16 +129,19 @@ function Detail({ form }: { form: FormDetail }) {
       />
 
       {form.status === 'DRAFT' ? (
-        <p className="mb-6 rounded-2xl bg-surface-2 px-4 py-3 text-sm text-ink-2">
+        <p className="mb-6 rounded-tile bg-surface-2 px-4 py-3 text-sm text-ink-2">
           Este formulário é um rascunho: o link só passa a funcionar quando a situação for “Recebendo respostas”.
         </p>
       ) : null}
 
-      <div className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <Stat label="Respostas" value={form.responseCount} />
-        <Stat label="Perguntas" value={form.fields.length} />
-        <Stat label="Última resposta" value={<span className="text-[20px]">{form.lastResponseAt ? formatDateTime(form.lastResponseAt) : '—'}</span>} />
-      </div>
+      <Figures
+        className="mb-6"
+        items={[
+          { label: 'Respostas', value: form.responseCount },
+          { label: 'Perguntas', value: form.fields.length },
+          { label: 'Última resposta', value: <span className="text-[20px]">{form.lastResponseAt ? formatDateTime(form.lastResponseAt) : '—'}</span> },
+        ]}
+      />
 
       <SectionTitle title="Respostas" actions={<SearchBox value={values.q} onChange={(q) => set({ q })} placeholder="Buscar nas respostas" />} />
       <QueryBoundary

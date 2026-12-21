@@ -10,22 +10,16 @@ function Cross({ className }: { className?: string }) {
 }
 
 /**
- * Logo da paróquia num medalhão com aro dourado. Sem logo, mostra a cruz.
- * `size` controla o diâmetro em px.
+ * Logo da paróquia num azulejo branco com aro ocre. Sem logo, mostra a cruz.
+ * `size` controla o lado em px.
  */
 export function ParishMark({ logo, name, size = 72, className }: { logo?: string | null; name?: string; size?: number; className?: string }) {
   return (
     <span
-      className={cn('relative inline-grid shrink-0 place-items-center rounded-full p-[3px]', className)}
-      style={{ width: size, height: size, background: 'conic-gradient(from 210deg, #d4ab5f, #f3dca6, #d4ab5f, #a67a2c, #d4ab5f)' }}
+      className={cn('inline-grid shrink-0 place-items-center overflow-hidden bg-white', className)}
+      style={{ width: size, height: size, borderRadius: Math.round(size * 0.2), boxShadow: `0 0 0 ${size > 48 ? 3 : 2}px #f6b92f` }}
     >
-      <span className="grid size-full place-items-center overflow-hidden rounded-full bg-[#fffaf1] ring-2 ring-[#a67a2c]/20">
-        {logo ? (
-          <img src={logo} alt={name ? `Logo de ${name}` : 'Logo da paróquia'} className="size-full object-contain p-[9%]" />
-        ) : (
-          <Cross className="size-[52%] text-[#7b1626]" />
-        )}
-      </span>
+      {logo ? <img src={logo} alt={name ? `Logo de ${name}` : 'Logo da paróquia'} className="size-full object-contain p-[8%]" /> : <Cross className="size-[58%] text-[#1f479f]" />}
     </span>
   )
 }

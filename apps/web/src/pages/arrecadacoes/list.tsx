@@ -76,28 +76,28 @@ export function FundraisingPage() {
             <Link
               key={item.id}
               to={`/arrecadacoes/${item.id}`}
-              className="flex flex-col rounded-card border border-line/70 bg-surface p-5 shadow-sm dark:border-line transition hover:-translate-y-0.5 hover:shadow-md"
+              className="flex flex-col panel p-5 transition-colors hover:border-link/60 hover:bg-surface-2/50"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="truncate text-[15px] font-semibold text-ink">{item.name}</p>
-                  <p className="mt-0.5 text-[13px] text-muted">
-                    {item.category} · {plural(item.totals.participantCount, 'participante', 'participantes')}
+                  <p className="truncate text-base font-semibold text-ink">{item.name}</p>
+                  <p className="mt-0.5 text-sm text-muted">
+                    {item.category}, {plural(item.totals.participantCount, 'participante', 'participantes')}
                   </p>
                 </div>
                 <StatusBadge kind="fundraising" value={item.status} />
               </div>
-              <p className="mt-5 text-xs text-muted">Saldo</p>
+              <p className="mt-5 text-sm text-muted">Saldo</p>
               <p className={`tabular font-figure text-[26px] leading-tight ${item.totals.balance.startsWith('-') ? 'text-danger' : 'text-ink'}`}>{formatMoney(item.totals.balance)}</p>
               {item.totals.goalAmount ? (
                 <>
                   <Progress className="mt-3" value={item.totals.goalPercent ?? 0} tone="success" />
-                  <p className="tabular mt-1.5 text-xs text-muted">
+                  <p className="tabular mt-1.5 text-sm text-muted">
                     {formatPercent(item.totals.goalPercent ?? 0)} da meta de {formatMoney(item.totals.goalAmount)}
                   </p>
                 </>
               ) : (
-                <p className="mt-3 text-xs text-muted">Desde {formatDate(item.startsAt)}</p>
+                <p className="mt-3 text-sm text-muted">Desde {formatDate(item.startsAt)}</p>
               )}
             </Link>
           ))}

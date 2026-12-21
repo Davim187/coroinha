@@ -5,31 +5,29 @@ import type * as React from 'react'
 import { cn } from '@/lib/utils'
 
 /*
- * Botões em pílula. A ação principal de cada tela é dourada; o bordô marca decisões
- * de peso (publicar, confirmar). Rótulos dos botões cheios em caixa alta espaçada.
+ * A ação principal de cada tela é azul-cobalto. O ocre (`accent`) só aparece sobre um
+ * painel de azulejo, onde o azul não teria contraste.
  */
 export const buttonVariants = cva(
-  'inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-out active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0',
+  'inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-field font-semibold transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-[1.15em] [&_svg]:shrink-0',
   {
     variants: {
       variant: {
-        default:
-          'bg-accent text-accent-ink uppercase tracking-[0.07em] shadow-[0_1px_0_rgb(255_255_255/0.35)_inset,0_6px_14px_-8px_hsl(var(--shadow-color)/0.55)] hover:bg-accent-hover',
-        accent:
-          'bg-brand text-brand-ink uppercase tracking-[0.07em] shadow-[0_6px_14px_-8px_hsl(var(--shadow-color)/0.6)] hover:bg-brand-hover',
-        outline: 'border border-line-strong bg-surface text-ink uppercase tracking-[0.07em] hover:border-brand/40 hover:bg-surface-2',
+        default: 'bg-brand text-brand-ink hover:bg-brand-hover',
+        accent: 'bg-accent text-accent-ink hover:bg-accent-hover',
+        outline: 'border border-line-strong bg-surface text-ink hover:border-link/50 hover:bg-surface-2',
         ghost: 'text-ink-2 hover:bg-surface-2 hover:text-ink',
-        soft: 'bg-surface-2 text-ink uppercase tracking-[0.07em] hover:bg-surface-3',
-        danger: 'bg-danger text-white uppercase tracking-[0.07em] hover:brightness-110 dark:text-[#2a0a10]',
+        soft: 'bg-surface-2 text-ink hover:bg-surface-3',
+        danger: 'bg-danger text-white hover:brightness-110 dark:text-[#3a0a16]',
         'danger-ghost': 'text-danger hover:bg-danger-soft',
-        link: 'h-auto rounded-none px-0 text-brand underline-offset-4 hover:underline dark:text-accent-strong',
+        link: 'h-auto rounded-none px-0 text-link underline-offset-4 hover:underline',
       },
       size: {
-        default: 'h-10 px-5 text-[12.5px] [&:not(.uppercase)]:text-sm',
-        sm: 'h-8 px-3.5 text-[11.5px] [&:not(.uppercase)]:text-[13px]',
-        lg: 'h-12 px-7 text-[13.5px] [&:not(.uppercase)]:text-[15px]',
+        default: 'h-10 px-4 text-[15px]',
+        sm: 'h-9 px-3 text-sm',
+        lg: 'h-12 px-6 text-base',
         icon: 'size-10',
-        'icon-sm': 'size-8',
+        'icon-sm': 'size-9',
       },
     },
     defaultVariants: { variant: 'default', size: 'default' },

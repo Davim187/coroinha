@@ -48,8 +48,8 @@ export function AttendancePage() {
     <div>
       <PageHeader
         back={{ to: `/escalas/${id}`, label: 'Voltar à escala' }}
-        eyebrow={celebration.data ? <span className="first-letter:uppercase">{formatDateLong(celebration.data.date)}</span> : 'Presença'}
-        title={celebration.data ? `Presença · ${celebration.data.title}` : 'Presença'}
+        date={celebration.data ? formatDateLong(celebration.data.date) : undefined}
+        title={celebration.data ? `Presença: ${celebration.data.title}` : 'Presença'}
         description="Marque cada coroinha escalado. Nada é marcado automaticamente."
       />
       <QueryBoundary

@@ -7,25 +7,25 @@ related_targets: ["apps/web/src/pages"]
 
 ## Scope
 
-The whole authenticated app shell of apps/web and every page inside it, plus login and the public form page. Visitor mode: Operate (login and public form lean Read/Operate).
+The whole authenticated app shell of apps/web and every page inside it, plus login, the public form page and the printed schedule. Visitor mode: Operate (login and public form lean Read/Operate).
 
 Audience and job: ministry coordinators building schedules, taking attendance, running raffles and fundraising, on desktop at the office and on phone at church, equally.
 
-Constraints: user pinned the layout language (reference 1: flight-booking dashboard) and the palette (reference 2: "Retiro dos Coroinhas" poster). After the first pass the user said it was "muito vermelhado" and chose an ivory rail; burgundy is now an accent, not a field. Parish name and logo come from Configurações, never hard-coded. Light and dark themes both ship. The user asked for a São Tarcísio companion in detailed pixel art (their own reference images: 32-bit style, dark outlines, soft shading, chibi) that sits in a corner, reacts to actions, can be dragged, and can be hidden.
+Constraints: the user rejected the previous wine and ivory world and asked for a more beautiful one, above all in colour. They pinned the direction in their own words: "Formato do azulejo, só que no lugar das imagens dos azulejos, ser ícones de objetos litúrgicos". Navigation and page flows stay as they were. Parish name and logo come from Configurações, never hard-coded. Light and dark themes both ship. São Tarcísio, the pixel-art companion the user asked for earlier, stays.
 
 ## Direction contract
 
-THESIS: A parish working tool that feels like the ministry's own printed material, not a generic SaaS. Refuses the grey admin template with one blue accent: ivory paper everywhere, wine ink, antique gold for the one action that matters, burgundy only where something is chosen.
+THESIS: The ministry's tool looks like the tiled wall of a Brazilian church. Cobalt and white carry the brand; the pattern is drawn from the objects altar servers actually hold, so decoration doubles as vocabulary. Refuses the grey admin template and the ivory-and-serif parish cliché.
 
-OWN-WORLD: Ivory rail (#fffaf2, deeper #f7eddc for the identity block) floating on a warm parchment ground (#f3eadc), group labels in antique gold, active item in burgundy text; content on large ivory-white cards with 24px radius; every control is a pill (inputs filled with tinted ivory, no hard borders); antique gold is the call to action with deep-wine text; deep-wine ink. Type: Cinzel inscriptional capitals for page titles only, Source Sans 3 for all UI; small uppercase tracked labels on buttons and table heads. Dark theme: wine-black ground, dark wine rail (#1f1216), gold actions, cream ink. São Tarcísio companion: a 54 × 90 pixel-art sprite sheet (idle, blink, wave, happy, worried) drawn at 1.5 CSS px per art pixel on desktop and 1 on phone, image-rendering pixelated, kept out of the rail on desktop.
+OWN-WORLD: Cobalt fields (#1f479f, deep #132a66) covered by a 4 × 3 repeat of twelve tiles: chalice, missal, thurible, processional cross, candlestick, monstrance, cruets, stole, incense boat, ciborium, bell, holy-water bucket. White grout, a ring at each crossing, an ochre dot in the middle. Working area is pale blue (#f2f6fc) with white panels and one hairline. Ochre (#f6b92f) is spent only on what waits for the person. Liturgical colours (green, purple, white with a gold trim, red, rose) mark dates and nothing else. Type: Young Serif for titles, Atkinson Hyperlegible Next for the rest, with plain-zero numerals.
 
-STORY: The coordinator sees the parish identity first, finds every module in the rail, and works in one clear card at a time; the primary action on each screen is the single gold pill.
+STORY: The coordinator meets the wall of tiles, learns which season the Church is in, sees the next Mass and what is missing, and acts. The same icon marks a role in the pattern, in the builder, in the suggestion dialog and on the printed page.
 
-FIRST VIEWPORT: Desktop: rail at left (parish logo in a gold ring, parish name, ministry line; grouped nav; signed-in person at the bottom with account menu). Content: slim top bar with the search pill and theme switch, then page title in Cinzel with the gold primary action at right, then cards. Phone: top bar with menu, parish mark, search and avatar; rail becomes a drawer.
+FIRST VIEWPORT: Desktop: cobalt rail with a tile band, parish mark overlapping it, grouped navigation, companion standing on the rail footer. Content: search, greeting with date, the liturgical year as a ruler with today marked, then one cobalt panel for the next celebration with its tile wall and a single ochre action. Phone: cobalt top bar, the same ruler, and the tile band on top of the next-celebration panel.
 
-FORM: Pinned by the user (references 1 and 2), not rolled; position 1 of 1. seed: none (unavailable) — concept-seed not run because the direction is user-pinned. Signature move: the active nav item is a pill that cuts through the ivory rail and merges into the content ground, with inverted rounded corners above and below it.
+FORM: User-chosen direction, position 1 of 1. seed: none (unavailable). Signature moves: the liturgical-object tile wall, and the year ruler from Advent to Christ the King.
 
-FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+FINISH: Reviewed in-thread at 1440 px and 390 px in both themes; text contrast measured on 14 routes per theme. DESIGN.md records the shipped system.
 
 ## Unresolved
 

@@ -8,11 +8,13 @@ import {
   type ScaleStatus,
 } from '@coroinha/contracts'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { addDays, clean, dateOnly, frequencyWarning, overlaps } from '../../domain/index.js'
+import { clean, dateOnly } from '../../domain/index.js'
 import { ApiError, conflict, invalid, locked, notFound } from '../../lib/errors.js'
 import { can } from '../../lib/route.js'
-import { loadSettings } from '../../lib/settings.js'
 import type { AuthContext } from '../../types.js'
+import { balanceContext, warningsFor, type BalanceContext } from './balance.js'
+
+export type Db = PrismaClient | Prisma.TransactionClient
 
 export const celebrationInclude = {
   assignments: {
@@ -21,7 +23,7 @@ export const celebrationInclude = {
   },
 } satisfies Prisma.CelebrationInclude
 
-type CelebrationRecord = Prisma.CelebrationGetPayload<{ include: typeof celebrationInclude }>
+export type CelebrationRecord = Prisma.CelebrationGetPayload<{ include: typeof celebrationInclude }>
 
 /** Funções disponíveis, sempre na ordem litúrgica. */
 export function enabledRoles(roles: readonly LiturgicalRole[]) {
@@ -29,7 +31,7 @@ export function enabledRoles(roles: readonly LiturgicalRole[]) {
   return LITURGICAL_ROLES.filter((role) => set.has(role))
 }
 
-export async function loadCelebration(prisma: PrismaClient | Prisma.TransactionClient, id: string) {
+export async function loadCelebration(prisma: Db, id: string) {
   const celebration = await prisma.celebration.findUnique({ where: { id }, include: celebrationInclude })
   if (!celebration) throw notFound('Celebração não encontrada.')
   return celebration
@@ -39,53 +41,9 @@ export function assertEditable(status: ScaleStatus, action = 'editá-la') {
   if (status === 'COMPLETED') throw locked(`Reabra a escala para ${action}.`)
 }
 
-type BalanceContext = Awaited<ReturnType<typeof balanceContext>>
-
-async function balanceContext(prisma: PrismaClient, celebration: CelebrationRecord) {
-  const settings = await loadSettings(prisma)
-  const since = addDays(celebration.date, -settings.balanceWindowDays)
-  const [grouped, active, sameDay] = await Promise.all([
-    prisma.scaleAssignment.groupBy({
-      by: ['coroinhaId'],
-      where: { celebration: { date: { gte: since, lte: celebration.date } } },
-      _count: { _all: true },
-    }),
-    prisma.coroinha.findMany({
-      where: { status: 'ACTIVE', archivedAt: null },
-      select: { id: true, fullName: true },
-      orderBy: { fullName: 'asc' },
-    }),
-    prisma.scaleAssignment.findMany({
-      where: { celebration: { date: celebration.date, id: { not: celebration.id } } },
-      include: { celebration: { select: { title: true, time: true } } },
-    }),
-  ])
-  const counts = new Map(active.map((person) => [person.id, 0]))
-  for (const row of grouped) counts.set(row.coroinhaId, row._count._all)
-  return { duration: settings.celebrationDurationMinutes, counts, active, sameDay }
-}
-
-function warningsFor(
-  coroinhaId: string,
-  projected: number,
-  celebration: CelebrationRecord,
-  context: BalanceContext,
-) {
-  const warnings: string[] = []
-  for (const other of context.sameDay) {
-    if (other.coroinhaId !== coroinhaId) continue
-    if (overlaps(celebration.time, other.celebration.time, context.duration)) {
-      warnings.push(`Conflito de horário com ${other.celebration.title} às ${other.celebration.time}.`)
-    }
-  }
-  const frequency = frequencyWarning(projected, [...context.counts.values()])
-  if (frequency) warnings.push(frequency)
-  return warnings
-}
-
 function present(celebration: CelebrationRecord, context: BalanceContext): CelebrationDetail {
   const enabled = new Set(celebration.enabledRoles)
-  const assignments: ScaleAssignmentView[] = celebration.assignments
+  const rows = celebration.assignments
     .filter((assignment) => enabled.has(assignment.role))
     .map((assignment) => ({
       id: assignment.id,
@@ -93,16 +51,12 @@ function present(celebration: CelebrationRecord, context: BalanceContext): Celeb
       coroinhaId: assignment.coroinhaId,
       coroinhaName: assignment.coroinha.fullName,
       overrideReason: assignment.overrideReason,
-      warnings: warningsFor(
-        assignment.coroinhaId,
-        context.counts.get(assignment.coroinhaId) ?? 0,
-        celebration,
-        context,
-      ),
+      warnings: warningsFor(assignment.coroinhaId, context.counts.get(assignment.coroinhaId) ?? 0, celebration, context),
       attendance: assignment.attendance?.status ?? null,
     }))
+  const assignments: ScaleAssignmentView[] = rows.map((row) => ({ ...row, warnings: row.warnings.map((warning) => warning.message) }))
   const balanceAlerts = [
-    ...new Set(assignments.flatMap((item) => item.warnings.filter((warning) => warning.includes('janela recente')))),
+    ...new Set(rows.flatMap((row) => row.warnings.filter((warning) => warning.kind === 'balance').map((warning) => warning.message))),
   ]
   return {
     ...summaryOf(celebration),
@@ -113,7 +67,7 @@ function present(celebration: CelebrationRecord, context: BalanceContext): Celeb
   }
 }
 
-export async function getCelebration(prisma: PrismaClient, id: string) {
+export async function getCelebration(prisma: Db, id: string) {
   const celebration = await loadCelebration(prisma, id)
   return present(celebration, await balanceContext(prisma, celebration))
 }
@@ -220,45 +174,4 @@ export async function saveAssignments(
   })
 
   return getCelebration(prisma, celebrationId)
-}
-
-/** Propõe coroinhas para as funções vazias, priorizando quem serviu menos na janela. */
-export async function suggest(prisma: PrismaClient, celebrationId: string) {
-  const celebration = await loadCelebration(prisma, celebrationId)
-  const context = await balanceContext(prisma, celebration)
-  const used = new Set(celebration.assignments.map((item) => item.coroinhaId))
-  const filled = new Set(celebration.assignments.map((item) => item.role))
-  const proposals: {
-    role: LiturgicalRole
-    coroinhaId: string
-    coroinhaName: string
-    recentCount: number
-    warnings: string[]
-  }[] = []
-
-  for (const role of enabledRoles(celebration.enabledRoles)) {
-    if (filled.has(role)) continue
-    const ranked = context.active
-      .filter((person) => !used.has(person.id))
-      .map((person) => {
-        const recentCount = (context.counts.get(person.id) ?? 0) + 1
-        return { person, recentCount, warnings: warningsFor(person.id, recentCount, celebration, context) }
-      })
-      .sort(
-        (left, right) =>
-          left.recentCount - right.recentCount || left.person.fullName.localeCompare(right.person.fullName, 'pt-BR'),
-      )
-    const chosen = ranked.find((item) => !item.warnings.some((warning) => warning.startsWith('Conflito'))) ?? ranked[0]
-    if (!chosen) continue
-    used.add(chosen.person.id)
-    context.counts.set(chosen.person.id, chosen.recentCount)
-    proposals.push({
-      role,
-      coroinhaId: chosen.person.id,
-      coroinhaName: chosen.person.fullName,
-      recentCount: chosen.recentCount,
-      warnings: chosen.warnings,
-    })
-  }
-  return { proposals }
 }

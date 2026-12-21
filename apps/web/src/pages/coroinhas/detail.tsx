@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Can } from '@/components/access'
 import { ConfirmDialog, useConfirm } from '@/components/confirm'
-import { DescriptionList, List, ListRow, MetaItem, Stat } from '@/components/data'
+import { DescriptionList, List, ListRow, MetaItem, Figures } from '@/components/data'
 import { PageHeader } from '@/components/layout'
 import { DetailSkeleton, EmptyState, QueryBoundary } from '@/components/states'
 import { StatusBadge } from '@/components/status'
@@ -52,7 +52,7 @@ function Detail({ person }: { person: CoroinhaDetail }) {
         back={{ to: '/coroinhas', label: 'Coroinhas' }}
         title={
           <span className="flex items-center gap-4">
-            <Avatar name={person.fullName} className="size-14 rounded-2xl text-lg" />
+            <Avatar name={person.fullName} className="size-14 rounded-tile text-lg" />
             <span className="min-w-0">{person.fullName}</span>
           </span>
         }
@@ -96,12 +96,15 @@ function Detail({ person }: { person: CoroinhaDetail }) {
         }
       />
 
-      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Escalas" value={scales.length} hint={lastServed ? `Última: ${formatDateShort(lastServed.date)}` : 'Ainda não escalado'} />
-        <Stat label="Presença" value={rate === null ? '—' : `${rate}%`} hint={`${present} de ${attendance.length} registros`} tone={rate !== null && rate < 70 ? 'warning' : undefined} />
-        <Stat label="Arrecadações" value={fundraising.length} hint="campanhas em que participou" />
-        <Stat label="Cartelas de rifa" value={raffles.reduce((sum, item) => sum + item.quantity, 0)} hint={`${raffles.length} ${raffles.length === 1 ? 'rifa' : 'rifas'}`} />
-      </div>
+      <Figures
+        className="mb-6"
+        items={[
+          { label: 'Escalas', value: scales.length, hint: lastServed ? `Última: ${formatDateShort(lastServed.date)}` : 'Ainda não serviu' },
+          { label: 'Presença', value: rate === null ? '—' : `${rate}%`, hint: `${present} de ${attendance.length} registros`, tone: rate !== null && rate < 70 ? 'warning' : undefined },
+          { label: 'Arrecadações', value: fundraising.length, hint: 'campanhas em que participou' },
+          { label: 'Cartelas de rifa', value: raffles.reduce((sum, item) => sum + item.quantity, 0), hint: `${raffles.length} ${raffles.length === 1 ? 'rifa' : 'rifas'}` },
+        ]}
+      />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[320px_1fr]">
         <Card className="h-fit">
@@ -134,7 +137,7 @@ function Detail({ person }: { person: CoroinhaDetail }) {
                   key={`${item.celebrationId}-${item.role}`}
                   to={`/escalas/${item.celebrationId}`}
                   title={item.title}
-                  subtitle={`${formatDateShort(item.date)} às ${item.time} · ${ROLE_LABELS[item.role]}`}
+                  subtitle={`${formatDateShort(item.date)} às ${item.time}, ${ROLE_LABELS[item.role]}`}
                   trailing={<StatusBadge kind="scale" value={item.status} />}
                 />
               ))}
@@ -173,7 +176,7 @@ function Detail({ person }: { person: CoroinhaDetail }) {
                   key={item.campaignId}
                   to={`/rifas/${item.campaignId}`}
                   title={item.campaignName}
-                  subtitle={item.quantity ? `${item.ranges} · ${item.quantity} cartelas · ${formatMoney(item.amountTotal)}` : 'Ainda não recebeu as cartelas'}
+                  subtitle={item.quantity ? `${item.ranges}, ${item.quantity} cartelas, ${formatMoney(item.amountTotal)}` : 'Ainda não recebeu as cartelas'}
                   trailing={
                     <Badge tone={item.lost ? 'danger' : item.settled ? 'success' : item.quantity ? 'warning' : 'neutral'} dot>
                       {item.lost ? 'Perdeu' : item.settled ? 'Prestou contas' : item.quantity ? 'Falta prestar' : 'Sem cartelas'}

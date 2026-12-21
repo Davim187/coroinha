@@ -2,22 +2,23 @@ import type { CelebrationDetail } from '@coroinha/contracts'
 import { celebrationBodySchema } from '@coroinha/validators'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
+import { Repeat } from 'lucide-react'
 import type { Resolver } from 'react-hook-form'
 import { useForm } from 'react-hook-form'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { RequirePermission } from '@/components/access'
 import { Field, FormActions, FormSection } from '@/components/form'
 import { PageHeader } from '@/components/layout'
 import { DetailSkeleton } from '@/components/states'
 import { Button } from '@/components/ui/button'
 import { Input, Textarea } from '@/components/ui/input'
+import { LiturgyTag } from '@/components/liturgy'
 import { api } from '@/lib/api'
 import { todayInput } from '@/lib/format'
 import { json, useAction } from '@/lib/mutation'
+import { TitlePresets } from './title-presets'
 
 type Values = { title: string; date: string; time: string; location: string; notes: string }
-
-const presets = ['Missa dominical', 'Missa de sábado', 'Missa das crianças', 'Solenidade', 'Adoração']
 
 export function CelebrationFormPage() {
   return (
@@ -45,7 +46,7 @@ function CelebrationForm() {
   })
   if (id && existing.isLoading) return <DetailSkeleton />
   const errors = form.formState.errors
-  const title = form.watch('title')
+  const [title, date, time] = form.watch(['title', 'date', 'time'])
 
   return (
     <div className="mx-auto max-w-4xl">
@@ -53,6 +54,16 @@ function CelebrationForm() {
         back={id ? { to: `/escalas/${id}`, label: 'Voltar à escala' } : { to: '/escalas', label: 'Escalas' }}
         title={id ? 'Dados da celebração' : 'Nova celebração'}
         description={id ? undefined : 'A escala começa em preparação com as oito funções. Depois você ajusta quais serão usadas.'}
+        actions={
+          id ? undefined : (
+            <Button variant="outline" asChild>
+              <Link to="/escalas/repetir">
+                <Repeat />
+                Repetir toda semana
+              </Link>
+            </Button>
+          )
+        }
       />
       <form noValidate onSubmit={form.handleSubmit((values) => save.mutate(values))}>
         <FormSection title="Celebração" description="Nome, dia e horário aparecem na escala impressa.">
@@ -60,18 +71,7 @@ function CelebrationForm() {
             <Input autoFocus placeholder="Missa dominical" {...form.register('title')} />
           </Field>
           {!id ? (
-            <div className="-mt-2 flex flex-wrap gap-1.5 sm:col-span-2">
-              {presets.map((preset) => (
-                <button
-                  key={preset}
-                  type="button"
-                  onClick={() => form.setValue('title', preset, { shouldValidate: true })}
-                  className={`h-8 rounded-full border px-3.5 text-[13px] font-semibold transition ${title === preset ? 'border-accent bg-accent-soft text-accent-strong' : 'border-line bg-surface text-ink-2 hover:border-line-strong'}`}
-                >
-                  {preset}
-                </button>
-              ))}
-            </div>
+            <TitlePresets className="-mt-1 sm:col-span-2" value={title} onPick={(preset) => form.setValue('title', preset, { shouldValidate: true })} />
           ) : null}
           <Field label="Data" error={errors.date?.message}>
             <Input type="date" {...form.register('date')} />
@@ -79,6 +79,12 @@ function CelebrationForm() {
           <Field label="Horário" error={errors.time?.message}>
             <Input type="time" {...form.register('time')} />
           </Field>
+          {/^\d{4}-\d{2}-\d{2}$/.test(date) ? (
+            <div className="sm:col-span-2">
+              <LiturgyTag date={date} time={time || '08:00'} />
+              <p className="mt-1.5 text-sm text-muted">Sugestão do calendário litúrgico. Memórias de santos podem pedir outra cor.</p>
+            </div>
+          ) : null}
           <Field label="Local" optional error={errors.location?.message} className="sm:col-span-2">
             <Input placeholder="Matriz, capela…" {...form.register('location')} />
           </Field>

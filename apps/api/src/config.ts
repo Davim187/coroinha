@@ -47,6 +47,9 @@ export const env = {
   smtpPass: process.env.SMTP_PASS || '',
   smtpFrom: process.env.SMTP_FROM?.trim() || '',
   monthlyReportDay: Number(process.env.MONTHLY_REPORT_DAY ?? 1),
+  evolutionUrl: (process.env.EVOLUTION_URL?.trim() || '').replace(/\/+$/, ''),
+  evolutionApiKey: process.env.EVOLUTION_API_KEY?.trim() || '',
+  evolutionInstance: process.env.EVOLUTION_INSTANCE?.trim() || '',
 }
 
 if (env.jwtAccessSecret.length < 16 || env.jwtRefreshSecret.length < 16) {

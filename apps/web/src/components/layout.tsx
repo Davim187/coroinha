@@ -8,33 +8,33 @@ export function PageHeader({
   description,
   actions,
   back,
-  eyebrow,
+  date,
   meta,
 }: {
   title: ReactNode
   description?: ReactNode
   actions?: ReactNode
   back?: { to: string; label: string }
-  /** Contexto curto do título (por exemplo, a data). Aparece logo abaixo do título. */
-  eyebrow?: ReactNode
+  /** Data do que está na tela, por extenso, logo abaixo do título. */
+  date?: ReactNode
   meta?: ReactNode
 }) {
   return (
-    <header className="mb-8">
+    <header className="mb-7">
       {back ? (
         <Link
           to={back.to}
-          className="group mb-4 inline-flex h-8 items-center gap-1.5 rounded-full bg-surface/70 pr-3.5 pl-2.5 text-[13px] font-semibold text-ink-2 ring-1 ring-line transition hover:bg-surface hover:text-ink"
+          className="group mb-3 inline-flex min-h-9 items-center gap-1.5 text-[15px] font-semibold text-link underline-offset-4 hover:underline"
         >
-          <ArrowLeft className="size-3.5 transition-transform group-hover:-translate-x-0.5" />
+          <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-0.5" />
           {back.label}
         </Link>
       ) : null}
       <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0">
-          <h1 className="font-display text-[26px] leading-[1.15] text-ink sm:text-[32px]">{title}</h1>
-          {eyebrow ? <div className="mt-1.5 text-[15px] font-semibold text-accent-strong">{eyebrow}</div> : null}
-          {description ? <p className="mt-2 max-w-[64ch] text-[15.5px] text-muted">{description}</p> : null}
+          <h1 className="font-display text-[28px] leading-[1.12] text-ink sm:text-[34px]">{title}</h1>
+          {date ? <div className="mt-1.5 text-base text-ink-2 first-letter:uppercase">{date}</div> : null}
+          {description ? <p className="mt-2 max-w-[64ch] text-base text-muted">{description}</p> : null}
           {meta ? <div className="mt-3 flex flex-wrap items-center gap-2">{meta}</div> : null}
         </div>
         {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}

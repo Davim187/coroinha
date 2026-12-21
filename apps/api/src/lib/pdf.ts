@@ -1,5 +1,16 @@
 import PDFDocument from 'pdfkit'
 
+/** Azul-cobalto dos azulejos, em tons que continuam legíveis numa impressora em preto e branco. */
+export const pdfColors = {
+  ink: '#13214A',
+  title: '#1F479F',
+  muted: '#52628C',
+  rule: '#1F479F',
+  header: '#E1EAFB',
+  zebra: '#F5F8FD',
+  line: '#D9E3F3',
+}
+
 export function renderPdf(draw: (doc: PDFKit.PDFDocument) => void, options: { layout?: 'portrait' | 'landscape' } = {}) {
   return new Promise<Buffer>((resolve, reject) => {
     const doc = new PDFDocument({ size: 'A4', margin: 48, layout: options.layout ?? 'portrait' })
@@ -18,15 +29,15 @@ export function formatDateBr(value: string) {
 }
 
 export function pdfHeading(doc: PDFKit.PDFDocument, parish: string, title: string) {
-  doc.fillColor('#3A0F17').font('Times-Bold').fontSize(20).text(parish)
+  doc.fillColor(pdfColors.ink).font('Times-Bold').fontSize(20).text(parish)
   doc.moveDown(0.15)
-  doc.fillColor('#84601F').font('Times-Roman').fontSize(12).text(title)
+  doc.fillColor(pdfColors.title).font('Times-Roman').fontSize(12).text(title)
   doc.moveDown(0.4)
   const left = doc.page.margins.left
   const right = doc.page.width - doc.page.margins.right
-  doc.strokeColor('#C4A35A').lineWidth(1).moveTo(left, doc.y).lineTo(right, doc.y).stroke()
+  doc.strokeColor(pdfColors.rule).lineWidth(1).moveTo(left, doc.y).lineTo(right, doc.y).stroke()
   doc.moveDown(0.8)
-  doc.fillColor('#3A0F17').font('Times-Roman')
+  doc.fillColor(pdfColors.ink).font('Times-Roman')
 }
 
 export type PdfColumn = { label: string; align?: 'left' | 'right' }
@@ -67,8 +78,8 @@ export function pdfTable(doc: PDFKit.PDFDocument, columns: PdfColumn[], rows: st
   const drawHeader = () => {
     const height = rowHeight(labels, 'Helvetica-Bold')
     const y = doc.y
-    doc.rect(left, y, width, height).fill('#F3EADC')
-    drawRow(labels, y, 'Helvetica-Bold', '#3A0F17')
+    doc.rect(left, y, width, height).fill(pdfColors.header)
+    drawRow(labels, y, 'Helvetica-Bold', pdfColors.ink)
     doc.y = y + height
   }
 
@@ -80,9 +91,9 @@ export function pdfTable(doc: PDFKit.PDFDocument, columns: PdfColumn[], rows: st
       drawHeader()
     }
     const y = doc.y
-    if (index % 2 === 1) doc.rect(left, y, width, height).fill('#FBF7F0')
-    doc.moveTo(left, y + height).lineTo(left + width, y + height).lineWidth(0.5).strokeColor('#ECDFCC').stroke()
-    drawRow(row, y, 'Helvetica', '#3A0F17')
+    if (index % 2 === 1) doc.rect(left, y, width, height).fill(pdfColors.zebra)
+    doc.moveTo(left, y + height).lineTo(left + width, y + height).lineWidth(0.5).strokeColor(pdfColors.line).stroke()
+    drawRow(row, y, 'Helvetica', pdfColors.ink)
     doc.y = y + height
   })
   doc.x = left

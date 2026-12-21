@@ -3,98 +3,149 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
+ * O zero da Atkinson é cortado e parece um "Ø" em horários e valores. Os algarismos vêm
+ * da Libre Franklin, que tem a mesma largura e o zero liso; as letras continuam na Atkinson.
+ */
+@font-face {
+  font-family: 'Algarismos';
+  src: url('../node_modules/@fontsource-variable/libre-franklin/files/libre-franklin-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+30-39;
+  size-adjust: 92%;
+}
+
+/*
  * Tokens semânticos. As classes usam os nomes (bg-surface, text-ink, border-line...)
  * e o modo escuro troca apenas os valores abaixo.
  *
- * Paleta: marfim no fundo, no menu e nos cartões; dourado antigo nas ações principais;
- * bordô só nos detalhes (item ativo, seleção); tinta vinho-escura no texto.
+ * Paleta: azul-cobalto e branco dos azulejos das igrejas. O ocre aparece só no que
+ * pede atenção. As cores litúrgicas (lit-*) marcam o tempo da Igreja, nunca a interface.
  */
 :root {
-  --bg: #f3eadc;
-  --surface: #fffcf7;
-  --surface-2: #f7efe3;
-  --surface-3: #efe3d1;
-  --ink: #3a0f17;
-  --ink-2: #5c3036;
-  --muted: #7a5953;
-  --line: #ecdfcc;
-  --line-strong: #dccab1;
+  --bg: #f2f6fc;
+  --surface: #ffffff;
+  --surface-2: #eaf0fa;
+  --surface-3: #dbe5f5;
+  --ink: #13214a;
+  --ink-2: #33436f;
+  --muted: #52628c;
+  --line: #d9e3f3;
+  --line-strong: #b9c9e4;
 
-  --brand: #7b1626;
-  --brand-hover: #8f1d30;
-  --brand-ink: #fff6ea;
-  --brand-soft: #f6e3df;
+  --brand: #1f479f;
+  --brand-hover: #183a86;
+  --brand-ink: #ffffff;
+  --brand-soft: #e1eafb;
+  /* Azul usado como texto ou ícone sobre as superfícies. */
+  --link: #1f479f;
 
-  --accent: #c8994a;
-  --accent-hover: #d3a75b;
-  --accent-ink: #3a0f17;
-  --accent-strong: #84601f;
-  --accent-soft: #f6e9d0;
+  --accent: #f6b92f;
+  --accent-hover: #ffc94d;
+  --accent-ink: #132a66;
+  --accent-strong: #7d5600;
+  --accent-soft: #fdf1d2;
 
-  --success: #2f6b40;
-  --success-soft: #e4efe2;
-  --warning: #93600f;
-  --warning-soft: #f8ecd6;
-  --danger: #b3261e;
-  --danger-soft: #fbe5e1;
+  --success: #1a7048;
+  --success-soft: #dff3e8;
+  --warning: #835500;
+  --warning-soft: #fdf1d2;
+  --danger: #b4232f;
+  --danger-soft: #fde7e8;
 
-  /* Trilho lateral (menu): marfim, com dourado nos ícones. */
-  --rail: #fffaf2;
-  --rail-deep: #f7eddc;
-  --rail-ink: #3a0f17;
-  --rail-muted: #7a5953;
-  --rail-line: #ecdfcc;
-  --rail-gold: #8a6420;
+  /* Painel de azulejo: menu, celebração em destaque, entrada e formulário público. */
+  --field: #1f479f;
+  --field-ink: #ffffff;
+  --field-muted: #d6e2ff;
+  --rail: #132a66;
+  --rail-ink: #d7e2fb;
+  --rail-muted: #9db4e8;
+  --rail-hover: #1d3a85;
+  --rail-line: #26438f;
 
-  --shadow-color: 30 35% 25%;
-  --ring: #7b1626;
+  --lit-verde: #1f8a5b;
+  --lit-verde-soft: #e0f4ea;
+  --lit-verde-ink: #146341;
+  --lit-roxo: #5c2d91;
+  --lit-roxo-soft: #eee4f8;
+  --lit-roxo-ink: #4f2480;
+  --lit-branco: #dcb23f;
+  --lit-branco-soft: #fffef9;
+  --lit-branco-ink: #705405;
+  --lit-vermelho: #c8283c;
+  --lit-vermelho-soft: #fde6e8;
+  --lit-vermelho-ink: #9d1b2c;
+  --lit-rosa: #d9749b;
+  --lit-rosa-soft: #fdeaf2;
+  --lit-rosa-ink: #963159;
+
+  --rail-width: 15.5rem;
+  --overlay: rgb(11 22 60 / 0.5);
+  --shadow-color: 222 60% 22%;
+  --ring: #1f479f;
   color-scheme: light;
 }
 
 .dark {
-  --bg: #160a0d;
-  --surface: #231318;
-  --surface-2: #2d1a20;
-  --surface-3: #3a2229;
-  --ink: #f6eadb;
-  --ink-2: #dcc8b6;
-  --muted: #ab918a;
-  --line: #36222a;
-  --line-strong: #4b2f37;
+  --bg: #0b1330;
+  --surface: #131e46;
+  --surface-2: #1a2858;
+  --surface-3: #24356f;
+  --ink: #eaf0ff;
+  --ink-2: #c3d0f2;
+  --muted: #98aada;
+  --line: #233366;
+  --line-strong: #3a4f94;
 
-  --brand: #a3283b;
-  --brand-hover: #b53246;
-  --brand-ink: #fff6ea;
-  --brand-soft: #3b1920;
+  --brand: #3b6ad0;
+  --brand-hover: #4a79df;
+  --brand-ink: #ffffff;
+  --brand-soft: #1f3473;
+  --link: #9dbaff;
 
-  --accent: #d6ad62;
-  --accent-hover: #e2bd77;
-  --accent-ink: #2a0a10;
-  --accent-strong: #e8c787;
-  --accent-soft: #3a2a17;
+  --accent: #f6b92f;
+  --accent-hover: #ffc94d;
+  --accent-ink: #132a66;
+  --accent-strong: #f8cd6a;
+  --accent-soft: #3a3014;
 
-  --success: #79c793;
-  --success-soft: #16291c;
-  --warning: #e5b35e;
-  --warning-soft: #33250f;
-  --danger: #f28b80;
-  --danger-soft: #3d1a1a;
+  --success: #7fd6a8;
+  --success-soft: #133a2f;
+  --warning: #f3c469;
+  --warning-soft: #3a3014;
+  --danger: #ff9aa2;
+  --danger-soft: #45192f;
 
-  --rail: #1f1216;
-  --rail-deep: #2a181e;
-  --rail-ink: #f6eadb;
-  --rail-muted: #ab918a;
-  --rail-line: #36222a;
-  --rail-gold: #d6ad62;
+  --field: #1c3f8f;
+  --rail: #0e1838;
+  --rail-hover: #1a2858;
+  --rail-line: #22336b;
 
-  --shadow-color: 20 50% 3%;
-  --ring: #d6ad62;
+  --lit-verde: #34a873;
+  --lit-verde-soft: #12382f;
+  --lit-verde-ink: #8fdcb7;
+  --lit-roxo: #9566d3;
+  --lit-roxo-soft: #2c2260;
+  --lit-roxo-ink: #cfb6f5;
+  --lit-branco: #e9c766;
+  --lit-branco-soft: #38311b;
+  --lit-branco-ink: #f2d98f;
+  --lit-vermelho: #e2566a;
+  --lit-vermelho-soft: #451b35;
+  --lit-vermelho-ink: #ffaab4;
+  --lit-rosa: #e08bae;
+  --lit-rosa-soft: #42234a;
+  --lit-rosa-ink: #fbbdd4;
+
+  --overlay: rgb(3 7 22 / 0.66);
+  --shadow-color: 228 70% 4%;
+  --ring: #9dbaff;
   color-scheme: dark;
 }
 
 @theme inline {
-  --font-sans: 'Source Sans 3 Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-serif: 'Cinzel Variable', 'Trajan Pro', Georgia, serif;
+  --font-sans: 'Algarismos', 'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Young Serif', Georgia, serif;
 
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -120,21 +171,41 @@
   --color-warning-soft: var(--warning-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
+  --color-link: var(--link);
+  --color-field: var(--field);
+  --color-field-ink: var(--field-ink);
+  --color-field-muted: var(--field-muted);
   --color-rail: var(--rail);
-  --color-rail-deep: var(--rail-deep);
   --color-rail-ink: var(--rail-ink);
   --color-rail-muted: var(--rail-muted);
+  --color-rail-hover: var(--rail-hover);
   --color-rail-line: var(--rail-line);
-  --color-rail-gold: var(--rail-gold);
+  --color-lit-verde: var(--lit-verde);
+  --color-lit-verde-soft: var(--lit-verde-soft);
+  --color-lit-verde-ink: var(--lit-verde-ink);
+  --color-lit-roxo: var(--lit-roxo);
+  --color-lit-roxo-soft: var(--lit-roxo-soft);
+  --color-lit-roxo-ink: var(--lit-roxo-ink);
+  --color-lit-branco: var(--lit-branco);
+  --color-lit-branco-soft: var(--lit-branco-soft);
+  --color-lit-branco-ink: var(--lit-branco-ink);
+  --color-lit-vermelho: var(--lit-vermelho);
+  --color-lit-vermelho-soft: var(--lit-vermelho-soft);
+  --color-lit-vermelho-ink: var(--lit-vermelho-ink);
+  --color-lit-rosa: var(--lit-rosa);
+  --color-lit-rosa-soft: var(--lit-rosa-soft);
+  --color-lit-rosa-ink: var(--lit-rosa-ink);
+  --color-overlay: var(--overlay);
   --color-ring: var(--ring);
 
-  --radius-card: 1.5rem;
-  --radius-field: 1rem;
+  --radius-card: 0.875rem;
+  --radius-tile: 0.625rem;
+  --radius-field: 0.5625rem;
+  --radius-mark: 0.375rem;
 
-  --shadow-xs: 0 1px 2px hsl(var(--shadow-color) / 0.06);
-  --shadow-sm: 0 1px 2px hsl(var(--shadow-color) / 0.04), 0 4px 12px -4px hsl(var(--shadow-color) / 0.1);
-  --shadow-md: 0 2px 4px hsl(var(--shadow-color) / 0.05), 0 14px 32px -14px hsl(var(--shadow-color) / 0.26);
-  --shadow-lg: 0 4px 10px hsl(var(--shadow-color) / 0.06), 0 28px 60px -22px hsl(var(--shadow-color) / 0.4);
+  /* Sombra só no que flutua sobre a página: menus, janelas e barras fixas. */
+  --shadow-float: 0 1px 2px hsl(var(--shadow-color) / 0.06), 0 14px 32px -12px hsl(var(--shadow-color) / 0.28);
+  --shadow-dialog: 0 4px 10px hsl(var(--shadow-color) / 0.08), 0 30px 64px -22px hsl(var(--shadow-color) / 0.45);
 
   --animate-rise: rise 0.36s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   --animate-fade: fade 0.18s ease-out backwards;
@@ -260,7 +331,7 @@
   }
 
   ::selection {
-    background: color-mix(in oklab, var(--accent) 38%, transparent);
+    background: color-mix(in oklab, var(--accent) 55%, transparent);
     color: var(--ink);
   }
 
@@ -281,29 +352,23 @@
   input[type='date']::-webkit-calendar-picker-indicator,
   input[type='time']::-webkit-calendar-picker-indicator,
   input[type='month']::-webkit-calendar-picker-indicator {
-    opacity: 0.55;
+    opacity: 0.65;
     cursor: pointer;
-  }
-
-  .dark input[type='date']::-webkit-calendar-picker-indicator,
-  .dark input[type='time']::-webkit-calendar-picker-indicator,
-  .dark input[type='month']::-webkit-calendar-picker-indicator {
-    filter: invert(1);
   }
 }
 
-/* Títulos em capitais romanas, como nos cartazes da pastoral. */
+/* Títulos de página, de painel e de janela. */
 @utility font-display {
   font-family: var(--font-serif);
-  font-weight: 600;
-  letter-spacing: 0.01em;
+  font-weight: 400;
+  letter-spacing: -0.005em;
 }
 
 /* Números grandes (totais, contagens, datas) na fonte da interface. */
 @utility font-figure {
   font-family: var(--font-sans);
-  font-weight: 650;
-  letter-spacing: -0.02em;
+  font-weight: 700;
+  letter-spacing: -0.015em;
   font-variant-numeric: tabular-nums lining-nums;
 }
 
@@ -311,42 +376,11 @@
   font-variant-numeric: tabular-nums;
 }
 
-@utility eyebrow {
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-/*
- * Item ativo do menu: uma pílula marfim que atravessa o trilho bordô e se funde ao fundo
- * da página, com cantos invertidos acima e abaixo.
- */
-@utility rail-tab {
-  position: relative;
-  background: var(--bg);
-  color: var(--ink);
-
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    right: 0;
-    width: 1.25rem;
-    height: 1.25rem;
-    pointer-events: none;
-  }
-
-  &::before {
-    top: -1.25rem;
-    background: radial-gradient(circle at 0 0, transparent 1.25rem, var(--bg) calc(1.25rem + 0.5px));
-  }
-
-  &::after {
-    bottom: -1.25rem;
-    background: radial-gradient(circle at 0 100%, transparent 1.25rem, var(--bg) calc(1.25rem + 0.5px));
-  }
+/* Superfície padrão de cartões, listas e tabelas: branco com um fio, sem sombra. */
+@utility panel {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background-color: var(--surface);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -367,4 +401,38 @@
   .no-print {
     display: none !important;
   }
+}
+
+/* São Tarcísio fica em cima da barra de salvar, nunca na frente do botão. */
+:root:has([data-save-bar]) [data-over-bar] {
+  transform: translateY(-76px);
+}
+
+/* Avisos: a cruz de fechar entra no cartão, à direita, em vez de pendurada no canto. */
+[data-sonner-toast].toast {
+  padding-right: 44px;
+  border-color: var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+}
+
+[data-sonner-toast].toast [data-close-button] {
+  top: 50%;
+  right: 10px;
+  left: auto;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  transform: translateY(-50%);
+}
+
+[data-sonner-toast].toast [data-close-button]:hover {
+  background: var(--surface-2);
+  color: var(--ink);
 }

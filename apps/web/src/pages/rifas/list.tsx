@@ -23,29 +23,29 @@ function RaffleCard({ item }: { item: RaffleListItem }) {
   return (
     <Link
       to={`/rifas/${item.id}`}
-      className="group flex flex-col rounded-card border border-line/70 bg-surface p-5 shadow-sm dark:border-line transition hover:-translate-y-0.5 hover:shadow-md"
+      className="group flex flex-col panel p-5 transition-colors hover:border-link/60 hover:bg-surface-2/50"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-[15px] font-semibold text-ink">{item.name}</p>
-          <p className="mt-0.5 truncate text-[13px] text-muted">Prêmio: {item.prize}</p>
+          <p className="truncate text-base font-semibold text-ink">{item.name}</p>
+          <p className="mt-0.5 truncate text-sm text-muted">Prêmio: {item.prize}</p>
         </div>
         <StatusBadge kind="raffle" value={item.status} />
       </div>
       <div className="mt-5 flex items-end justify-between gap-3">
         <div>
-          <p className="text-xs text-muted">Arrecadado</p>
+          <p className="text-sm text-muted">Arrecadado</p>
           <p className="tabular font-figure text-[26px] leading-tight text-ink">{formatMoney(summary.amountTotal)}</p>
         </div>
-        <p className="tabular pb-1 text-right text-xs text-muted">
+        <p className="tabular pb-1 text-right text-sm text-muted">
           {summary.ticketsDistributed} cartelas entregues
           <br />
           {summary.pendingParticipants ? <span className="text-warning">{summary.pendingParticipants} faltam prestar contas</span> : 'todos prestaram contas'}
         </p>
       </div>
       <Progress className="mt-3" value={progress} tone="success" />
-      <p className="tabular mt-3 text-xs text-muted">
-        {summary.settledParticipants} de {summary.received} prestaram contas · {formatMoney(summary.inHandAmount)} em mãos
+      <p className="tabular mt-3 text-sm text-muted">
+        {summary.settledParticipants} de {summary.received} prestaram contas, {formatMoney(summary.inHandAmount)} em mãos
       </p>
     </Link>
   )

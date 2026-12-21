@@ -10,7 +10,7 @@ export const DialogClose = DialogPrimitive.Close
 function Header({ title, description }: { title: ReactNode; description?: ReactNode }) {
   return (
     <div className="min-w-0">
-      <DialogPrimitive.Title className="font-display text-[21px] leading-tight text-ink">{title}</DialogPrimitive.Title>
+      <DialogPrimitive.Title className="font-display text-[22px] leading-tight text-ink">{title}</DialogPrimitive.Title>
       {description ? (
         <DialogPrimitive.Description className="mt-1 text-sm text-muted">{description}</DialogPrimitive.Description>
       ) : (
@@ -21,12 +21,12 @@ function Header({ title, description }: { title: ReactNode; description?: ReactN
 }
 
 const closeButton = (
-  <DialogPrimitive.Close className="-mt-1 -mr-1 grid size-8 shrink-0 place-items-center rounded-full text-muted transition hover:bg-surface-2 hover:text-ink" aria-label="Fechar">
+  <DialogPrimitive.Close className="-mt-1 -mr-1 grid size-9 shrink-0 place-items-center rounded-field text-muted transition-colors hover:bg-surface-2 hover:text-ink" aria-label="Fechar">
     <X className="size-4" />
   </DialogPrimitive.Close>
 )
 
-const overlay = <DialogPrimitive.Overlay className="fixed inset-0 z-40 animate-fade bg-[#1f060c]/45" />
+const overlay = <DialogPrimitive.Overlay className="fixed inset-0 z-40 animate-fade bg-overlay" />
 
 /** Modal centralizado, para confirmações e decisões curtas. */
 export function DialogContent({
@@ -45,7 +45,7 @@ export function DialogContent({
       {overlay}
       <DialogPrimitive.Content
         className={cn(
-          'fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[min(520px,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 animate-pop overflow-y-auto rounded-card border border-line bg-surface p-6 shadow-lg sm:p-7',
+          'fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[min(520px,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 animate-pop overflow-y-auto rounded-card border border-line bg-surface p-5 shadow-dialog sm:p-6',
           className,
         )}
       >
@@ -78,7 +78,7 @@ export function SheetContent({
       {overlay}
       <DialogPrimitive.Content
         className={cn(
-          'fixed inset-y-0 right-0 z-50 flex w-full max-w-[500px] animate-sheet flex-col bg-surface shadow-lg sm:inset-y-3 sm:right-3 sm:rounded-card sm:border sm:border-line',
+          'fixed inset-y-0 right-0 z-50 flex w-full max-w-[500px] animate-sheet flex-col bg-surface shadow-dialog sm:inset-y-3 sm:right-3 sm:rounded-card sm:border sm:border-line',
           className,
         )}
       >

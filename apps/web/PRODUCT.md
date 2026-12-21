@@ -26,10 +26,15 @@ Built around the real liturgical routine of one parish: the eight altar-server r
 - Attendance is taken per celebration and per meeting, often on a phone inside the church.
 - A monthly attendance report runs automatically.
 - Public forms are filled by families from links shared in messaging groups.
+- The ministry talks to families in WhatsApp groups. A published schedule and the day's birthdays can be sent to one chosen group, by a person or (birthdays only) automatically at a set time.
+- Every date carries its liturgical colour, because servers prepare vestments and altar cloths by it.
 
 ## Capabilities and Constraints
 
 - Modules: overview dashboard, coroinhas (with archive and history), escalas, presença, agenda and meetings, formulários (with public answer page), rifas, arrecadações, relatórios, usuários and permissões, configurações and audit log.
+- Schedules: weekly Masses can be created in bulk, and empty roles can be suggested by balance (who served least, then who did that role least). Suggestions are never published on their own.
+- WhatsApp sending depends on an Evolution API configured on the server; without it the interface offers copy and "open in WhatsApp" instead.
+- The liturgical calendar is computed (Brazil); saints' memorials and parish-specific feasts may call for another colour, and the interface says so.
 - Roles: Administrador (everything), Coordenador, Secretário; permissions are enforced by the API and the interface only shows allowed actions.
 - Stack: React 19, Vite, Tailwind CSS v4, shadcn/ui-style components, Lucide icons, Recharts, Sonner. Light and dark themes are both kept.
 - Interface language: Brazilian Portuguese.

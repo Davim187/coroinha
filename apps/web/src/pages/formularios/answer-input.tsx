@@ -30,8 +30,8 @@ export function AnswerInput({
     const picked = Array.isArray(value) ? value : []
     return (
       <fieldset className="grid grid-cols-1 content-start gap-2" aria-invalid={error ? true : undefined}>
-        <legend className="mb-1.5 text-[13px] font-medium text-ink-2">{label}</legend>
-        {field.help ? <p className="-mt-1 text-xs text-muted">{field.help}</p> : null}
+        <legend className="mb-1.5 text-base font-semibold text-ink-2">{label}</legend>
+        {field.help ? <p className="-mt-1 text-sm text-muted">{field.help}</p> : null}
         <div className={cn('grid gap-2', field.type === 'YES_NO' && 'flex gap-5')}>
           {options.map((option) =>
             field.type === 'MULTI' ? (
@@ -57,7 +57,7 @@ export function AnswerInput({
             ),
           )}
         </div>
-        {error ? <p className="text-xs text-danger">{error}</p> : null}
+        {error ? <p className="text-sm text-danger">{error}</p> : null}
       </fieldset>
     )
   }

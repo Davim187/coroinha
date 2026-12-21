@@ -1,10 +1,20 @@
-import { LITURGICAL_ROLES, ROLE_LABELS, SCALE_STATUS_LABELS, SCALE_STATUSES, type ScaleStatus } from '@coroinha/contracts'
+import {
+  LITURGICAL_ROLES,
+  ROLE_LABELS,
+  SCALE_STATUS_LABELS,
+  SCALE_STATUSES,
+  type ScaleStatus,
+  LITURGICAL_COLOR_LABELS,
+  liturgyOf,
+} from '@coroinha/contracts'
 import {
   assignmentsSchema,
   attendanceSchema,
   celebrationBodySchema,
   duplicateScaleSchema,
+  fillScalesSchema,
   listQuerySchema,
+  recurringCelebrationSchema,
   roleSettingsSchema,
 } from '@coroinha/validators'
 import type { Prisma } from '@prisma/client'
@@ -21,9 +31,9 @@ import {
   getCelebration,
   loadCelebration,
   saveAssignments,
-  suggest,
   summaryOf,
 } from './service.js'
+import { createRecurring, fillVacancies, suggest } from './suggestions.js'
 
 type Id = { id: string }
 
@@ -85,6 +95,26 @@ export async function celebrationRoutes(app: FastifyInstance) {
       })
       await audit({ action: 'scale.create', entity: 'Celebration', entityId: created.id })
       return getCelebration(prisma, created.id)
+    }),
+  )
+
+  app.post(
+    '/api/celebrations/recurring',
+    guard('scales.write', async ({ prisma, body, audit }) => {
+      const input = body(recurringCelebrationSchema)
+      const result = await createRecurring(prisma, input)
+      if (!result.created) throw conflict('Todas essas missas já estão cadastradas.', 'DUPLICATE')
+      await audit({ action: 'scale.recurring', entity: 'Celebration', metadata: { title: input.title.trim(), ...result } })
+      return result
+    }),
+  )
+
+  app.post(
+    '/api/celebrations/fill',
+    guard('scales.write', async ({ prisma, body, audit }) => {
+      const result = await fillVacancies(prisma, body(fillScalesSchema))
+      await audit({ action: 'scale.fill', entity: 'Celebration', metadata: result })
+      return result
     }),
   )
 
@@ -154,9 +184,9 @@ export async function celebrationRoutes(app: FastifyInstance) {
     }),
   )
 
-  app.get(
+  app.post(
     '/api/celebrations/:id/suggestions',
-    guard<Id>('scales.read', ({ prisma, params }) => suggest(prisma, params.id)),
+    guard<Id>('scales.write', ({ prisma, params, body }) => suggest(prisma, params.id, body(assignmentsSchema).assignments)),
   )
 
   app.post(
@@ -285,13 +315,16 @@ export async function celebrationRoutes(app: FastifyInstance) {
     guard<Id>('scales.read', async ({ prisma, params, reply }) => {
       const celebration = await getCelebration(prisma, params.id)
       const byRole = new Map(celebration.assignments.map((item) => [item.role, item.coroinhaName]))
+      const liturgy = liturgyOf(celebration.date, celebration.time)
       const content = csv(
-        ['Celebração', 'Data', 'Horário', 'Local', 'Situação', 'Função', 'Coroinha'],
+        ['Celebração', 'Data', 'Horário', 'Local', 'Dia litúrgico', 'Cor litúrgica', 'Situação', 'Função', 'Coroinha'],
         enabledRoles(celebration.roles.filter((item) => item.enabled).map((item) => item.role)).map((role) => [
           celebration.title,
           celebration.date,
           celebration.time,
           celebration.location,
+          liturgy.title,
+          LITURGICAL_COLOR_LABELS[liturgy.color],
           SCALE_STATUS_LABELS[celebration.status],
           ROLE_LABELS[role],
           byRole.get(role) ?? '',
@@ -307,6 +340,7 @@ export async function celebrationRoutes(app: FastifyInstance) {
       const celebration = await getCelebration(prisma, params.id)
       const settings = await loadSettings(prisma)
       const byRole = new Map(celebration.assignments.map((item) => [item.role, item.coroinhaName]))
+      const liturgy = liturgyOf(celebration.date, celebration.time)
       const buffer = await renderPdf((doc) => {
         pdfHeading(doc, settings.parishName, 'Escala litúrgica')
         doc.font('Times-Bold').fontSize(16).text(celebration.title)
@@ -314,6 +348,7 @@ export async function celebrationRoutes(app: FastifyInstance) {
         doc.font('Times-Roman').fontSize(12)
         doc.text(`Data: ${formatDateBr(celebration.date)}    Horário: ${celebration.time}`)
         if (celebration.location) doc.text(`Local: ${celebration.location}`)
+        doc.text(`Dia litúrgico: ${liturgy.title}    Cor: ${LITURGICAL_COLOR_LABELS[liturgy.color]}`)
         doc.text(`Situação: ${SCALE_STATUS_LABELS[celebration.status]}`)
         doc.moveDown(0.8)
         for (const role of celebration.roles.filter((item) => item.enabled)) {

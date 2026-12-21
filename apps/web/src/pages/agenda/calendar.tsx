@@ -1,10 +1,11 @@
-import type { MeetingSummary, Paginated } from '@coroinha/contracts'
+import { liturgicalDay, type MeetingSummary, type Paginated } from '@coroinha/contracts'
 import { useQuery } from '@tanstack/react-query'
 import { CalendarDays, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Can } from '@/components/access'
 import { DateTile } from '@/components/date-tile'
 import { PageHeader } from '@/components/layout'
+import { liturgicalColorPhrase, liturgicalSwatch } from '@/components/liturgy'
 import { EmptyState, QueryBoundary } from '@/components/states'
 import { StatusBadge } from '@/components/status'
 import { Button } from '@/components/ui/button'
@@ -55,9 +56,9 @@ export function AgendaPage() {
         }
       />
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_340px]">
-        <section className="rounded-card border border-line/70 bg-surface shadow-sm dark:border-line">
+        <section className="panel">
           <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
-            <h2 className="text-[19px] font-bold text-ink first-letter:uppercase">{monthLabel(month)}</h2>
+            <h2 className="font-display text-[22px] text-ink first-letter:uppercase">{monthLabel(month)}</h2>
             <div className="flex items-center gap-1">
               {month !== currentMonth() ? (
                 <Button variant="ghost" size="sm" onClick={() => set({ month: currentMonth(), day: '' })}>
@@ -74,47 +75,52 @@ export function AgendaPage() {
           </div>
           <div className="grid grid-cols-7 border-b border-line">
             {WEEKDAYS.map((label) => (
-              <span key={label} className="py-2 text-center text-[11px] font-semibold tracking-wide text-muted uppercase">
+              <span key={label} className="py-2 text-center text-sm font-semibold text-muted">
                 {label}
               </span>
             ))}
           </div>
           <div className="grid grid-cols-7">
             {cells.map((value, index) => {
-              if (!value) return <div key={index} className="min-h-14 border-r border-b border-line bg-surface-2/40 last:border-r-0 sm:min-h-24 [&:nth-child(7n)]:border-r-0" />
+              if (!value) return <div key={index} className="min-h-16 border-r border-b border-line bg-surface-2/50 last:border-r-0 sm:min-h-24 [&:nth-child(7n)]:border-r-0" />
               const iso = `${month}-${String(value).padStart(2, '0')}`
               const items = meetings.filter((item) => item.date === iso)
               const isSelected = iso === selected
+              const liturgy = liturgicalDay(iso)
               return (
                 <button
                   key={index}
                   type="button"
                   onClick={() => set({ day: isSelected ? '' : String(value) })}
                   aria-pressed={isSelected}
-                  aria-label={`${value}, ${items.length} reuniões`}
+                  aria-label={`${value}, ${liturgy.title}, ${liturgicalColorPhrase[liturgy.color]}, ${items.length === 1 ? '1 reunião' : `${items.length} reuniões`}`}
+                  title={`${liturgy.title}, ${liturgicalColorPhrase[liturgy.color]}`}
                   className={cn(
-                    'flex min-h-14 flex-col items-start gap-1 border-r border-b border-line p-1.5 text-left transition-colors hover:bg-surface-2 sm:min-h-24 [&:nth-child(7n)]:border-r-0',
-                    isSelected && 'bg-accent-soft/60 hover:bg-accent-soft',
+                    'relative flex min-h-16 flex-col items-start gap-1 border-r border-b border-line p-1.5 pt-2.5 text-left transition-colors hover:bg-surface-2 sm:min-h-24 [&:nth-child(7n)]:border-r-0',
+                    isSelected && 'bg-brand-soft hover:bg-brand-soft',
                   )}
                 >
-                  <span className={cn('tabular grid size-6 place-items-center rounded-full text-xs', iso === today ? 'bg-brand font-semibold text-brand-ink' : 'text-ink-2')}>{value}</span>
+                  <span aria-hidden className={cn('absolute inset-x-0 top-0 h-1', liturgicalSwatch[liturgy.color])} />
+                  <span className={cn('tabular grid h-6 min-w-6 place-items-center rounded-mark px-1 text-[15px]', iso === today ? 'bg-brand font-bold text-brand-ink' : 'text-ink-2')}>{value}</span>
+                  {liturgy.feast ? <span className="hidden text-[13px] leading-tight text-muted sm:line-clamp-2">{liturgy.title}</span> : null}
                   {items.slice(0, 2).map((item) => (
                     <span
                       key={item.id}
                       className={cn(
-                        'hidden w-full truncate rounded px-1.5 py-0.5 text-[11px] sm:block',
-                        item.status === 'CANCELLED' ? 'bg-surface-2 text-muted line-through' : item.status === 'HELD' ? 'bg-success-soft text-success' : 'bg-brand-soft text-ink',
+                        'hidden w-full truncate rounded-mark px-1.5 py-0.5 text-sm sm:block',
+                        item.status === 'CANCELLED' ? 'bg-surface-2 text-muted line-through' : item.status === 'HELD' ? 'bg-success-soft text-success' : 'bg-brand text-brand-ink',
                       )}
                     >
                       {item.startTime} {item.title}
                     </span>
                   ))}
-                  {items.length ? <span className="size-1.5 rounded-full bg-accent sm:hidden" /> : null}
-                  {items.length > 2 ? <span className="hidden text-[11px] text-muted sm:block">+{items.length - 2}</span> : null}
+                  {items.length ? <span className="size-2 rounded-[2px] bg-link sm:hidden" /> : null}
+                  {items.length > 2 ? <span className="hidden text-sm text-muted sm:block">+{items.length - 2}</span> : null}
                 </button>
               )
             })}
           </div>
+          <p className="px-4 py-3 text-sm text-muted">A faixa de cada dia mostra a cor litúrgica.</p>
         </section>
 
         <aside className="space-y-6">
@@ -158,15 +164,15 @@ export function AgendaPage() {
 function MeetingItem({ item }: { item: MeetingSummary }) {
   return (
     <li>
-      <Link to={`/agenda/${item.id}`} className="flex items-center gap-3 rounded-card border border-line/70 bg-surface p-3 shadow-sm dark:border-line transition hover:border-line-strong">
-        <DateTile date={item.date} muted={item.status !== 'SCHEDULED'} />
+      <Link to={`/agenda/${item.id}`} className="panel flex items-start gap-3 p-3 transition-colors hover:border-link/50">
+        <DateTile date={item.date} />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-medium text-ink">{item.title}</span>
-          <span className="block truncate text-xs text-muted">
-            {item.startTime}–{item.endTime} · {relativeDay(item.date)}
+          <span className="block text-base leading-snug font-semibold text-ink">{item.title}</span>
+          <span className="mt-0.5 mb-1.5 block text-[15px] text-muted">
+            {relativeDay(item.date)}, das {item.startTime} às {item.endTime}
           </span>
+          <StatusBadge kind="meeting" value={item.status} />
         </span>
-        <StatusBadge kind="meeting" value={item.status} />
       </Link>
     </li>
   )

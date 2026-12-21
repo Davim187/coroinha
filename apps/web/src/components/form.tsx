@@ -29,17 +29,17 @@ export function Field({
     : child
   return (
     <div className={cn('grid content-start gap-1.5', className)}>
-      <label htmlFor={id} className="flex items-baseline justify-between gap-2 pl-1 text-[13.5px] font-semibold text-ink-2">
+      <label htmlFor={id} className="flex items-baseline justify-between gap-2 text-[15px] font-semibold text-ink">
         {label}
-        {optional ? <span className="text-xs font-normal text-muted">opcional</span> : null}
+        {optional ? <span className="text-sm font-normal text-muted">opcional</span> : null}
       </label>
       {control}
       {error ? (
-        <p id={`${id}-error`} className="pl-1 text-[13px] text-danger">
+        <p id={`${id}-error`} className="text-sm text-danger">
           {error}
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="pl-1 text-[13px] text-muted">
+        <p id={`${id}-hint`} className="text-sm text-muted">
           {hint}
         </p>
       ) : null}
@@ -52,7 +52,7 @@ export function FormSection({ title, description, children, className }: { title
   return (
     <section className={cn('grid gap-5 border-b border-line py-7 first:pt-0 last:border-0 lg:grid-cols-[240px_1fr] lg:gap-10', className)}>
       <div>
-        <h2 className="text-base font-bold text-ink">{title}</h2>
+        <h2 className="text-[17px] font-bold text-ink">{title}</h2>
         {description ? <p className="mt-1 text-sm text-muted">{description}</p> : null}
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{children}</div>
@@ -62,7 +62,7 @@ export function FormSection({ title, description, children, className }: { title
 
 export function FormActions({ children }: { children: ReactNode }) {
   return (
-    <div className="sticky bottom-3 z-10 mt-4 flex justify-end gap-2 rounded-full border border-line/80 bg-surface/95 p-1.5 shadow-md backdrop-blur-md">
+    <div data-save-bar className="sticky bottom-3 z-10 mt-4 flex justify-end gap-2 rounded-card border border-line bg-surface p-2 shadow-float">
       {children}
     </div>
   )

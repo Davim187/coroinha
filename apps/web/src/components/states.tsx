@@ -1,5 +1,5 @@
-import { CircleAlert, type LucideIcon } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { CircleAlert } from 'lucide-react'
+import type { ComponentType, ReactNode } from 'react'
 import { ApiError } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { Button } from './ui/button'
@@ -7,15 +7,15 @@ import { Skeleton } from './ui/skeleton'
 
 export function ListSkeleton({ rows = 6 }: { rows?: number }) {
   return (
-    <div className="overflow-hidden rounded-card border border-line/70 bg-surface shadow-sm dark:border-line" aria-busy="true" aria-label="Carregando">
+    <div className="panel overflow-hidden" aria-busy="true" aria-label="Carregando">
       {Array.from({ length: rows }, (_, index) => (
         <div key={index} className="flex items-center gap-3.5 border-b border-line px-5 py-4 last:border-0">
-          <Skeleton className="size-10 rounded-full" />
+          <Skeleton className="size-11" />
           <div className="flex-1 space-y-2">
             <Skeleton className="h-3.5 w-1/3" />
             <Skeleton className="h-3 w-1/4" />
           </div>
-          <Skeleton className="h-6 w-16 rounded-full" />
+          <Skeleton className="h-6 w-16" />
         </div>
       ))}
     </div>
@@ -43,10 +43,10 @@ export function DetailSkeleton() {
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   const message = error instanceof ApiError ? error.message : 'Não foi possível carregar os dados.'
   return (
-    <div className="flex flex-col items-center rounded-card border border-danger/25 bg-danger-soft/40 px-6 py-12 text-center">
+    <div className="flex flex-col items-center rounded-card border border-danger/30 bg-danger-soft px-6 py-12 text-center">
       <CircleAlert className="size-6 text-danger" />
       <p className="mt-3 font-medium text-ink">Não foi possível carregar</p>
-      <p className="mt-1 max-w-sm text-sm text-muted">{message}</p>
+      <p className="mt-1 max-w-sm text-[15px] text-muted">{message}</p>
       {onRetry ? (
         <Button className="mt-5" variant="outline" onClick={onRetry}>
           Tentar novamente
@@ -64,7 +64,7 @@ export function EmptyState({
   className,
   compact,
 }: {
-  icon?: LucideIcon
+  icon?: ComponentType<{ className?: string; strokeWidth?: number }>
   title: string
   description?: ReactNode
   action?: ReactNode
@@ -74,18 +74,18 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        'flex flex-col items-center rounded-card border border-dashed border-line-strong bg-surface/60 text-center',
-        compact ? 'px-5 py-8' : 'px-6 py-14',
+        'panel flex flex-col items-center text-center',
+        compact ? 'px-5 py-9' : 'px-6 py-14',
         className,
       )}
     >
       {Icon ? (
-        <span className="mb-4 grid size-14 place-items-center rounded-full bg-accent-soft text-accent-strong ring-8 ring-accent-soft/40">
-          <Icon className="size-5" strokeWidth={1.75} />
+        <span className="mb-4 grid size-14 place-items-center rounded-tile bg-field text-field-ink">
+          <Icon className="size-7" strokeWidth={1.6} />
         </span>
       ) : null}
-      <h2 className={cn('text-ink', compact ? 'text-[15px] font-semibold' : 'font-display text-[20px]')}>{title}</h2>
-      {description ? <p className="mt-1.5 max-w-sm text-sm text-muted">{description}</p> : null}
+      <h2 className={cn('text-ink', compact ? 'text-[17px] font-semibold' : 'font-display text-[22px] leading-tight')}>{title}</h2>
+      {description ? <p className="mt-2 max-w-md text-[15px] text-muted">{description}</p> : null}
       {action ? <div className="mt-5 flex flex-wrap justify-center gap-2">{action}</div> : null}
     </div>
   )

@@ -15,15 +15,29 @@ Sistema web para a coordenação da pastoral de coroinhas. Reúne cadastro, esca
 
 ## Módulos
 
-1. Visão geral, com indicadores lidos do banco.
+1. Visão geral, com a próxima celebração, o que precisa de atenção e os aniversários.
 2. Coroinhas, com arquivamento e histórico.
 3. Escalas, com as oito funções litúrgicas, rascunho, publicação, impressão, PDF e CSV.
 4. Presença integrada à escala.
 5. Rifas por blocos e quantidades.
 6. Arrecadações, lançamentos e participantes únicos.
 7. Agenda e reuniões.
-8. Usuários, perfis e permissões.
-9. Relatórios e configurações.
+8. Formulários, com página pública de resposta.
+9. Usuários, perfis e permissões.
+10. Relatórios, com escolha das colunas, em PDF, Excel ou CSV.
+11. Configurações, com identidade da paróquia, mensagens no WhatsApp e atividades.
+
+### Cor litúrgica
+
+O sistema calcula o tempo e a cor de cada data (`packages/contracts/src/liturgy.ts`), do Advento a Cristo Rei, com as solenidades e festas do calendário do Brasil. A missa da véspera, a partir das 16h, usa a cor do dia seguinte quando ele é domingo ou solenidade. A cor aparece nas escalas, na agenda, na impressão e nos relatórios. É uma sugestão: memórias de santos e celebrações próprias da paróquia podem pedir outra cor.
+
+### Sugestão de nomes
+
+"Sugerir nomes" preenche as vagas de uma escala, e "Preencher vagas" faz isso em todas as escalas em preparação de um período. A ordem é: quem serviu menos na janela de equilíbrio, depois quem menos fez aquela função. Quem já está em outra celebração no mesmo horário fica de fora. Nada é publicado sozinho.
+
+### Repetir missas
+
+Em Escalas, "Repetir missas" cria de uma vez as celebrações semanais de um período. As datas que já têm a mesma missa no mesmo horário são puladas.
 
 ## Estrutura
 
@@ -92,6 +106,22 @@ pnpm db:local
 ```
 
 Esse comando sobe o PostgreSQL na porta **5433** (ou na porta de `PGPORT`). Ajuste `DATABASE_URL` para `postgresql://coroinha:coroinha@127.0.0.1:5433/coroinha`. Deixe o comando aberto e, em outro terminal, execute as migrações, o seed e o desenvolvimento.
+
+## Mensagens no WhatsApp
+
+A escala publicada e os aniversariantes do dia podem ir para um grupo do WhatsApp. O envio direto usa uma [Evolution API](https://github.com/EvolutionAPI/evolution-api) já conectada a um número. Defina no `.env`:
+
+| Variável | Conteúdo |
+| --- | --- |
+| `EVOLUTION_URL` | Endereço da Evolution API, por exemplo `http://evolution-api:8080` |
+| `EVOLUTION_API_KEY` | Chave de acesso da instância |
+| `EVOLUTION_INSTANCE` | Nome da instância ligada ao número da pastoral |
+
+Depois, em **Configurações > Mensagens no WhatsApp**, o administrador escolhe o grupo, envia um teste e, se quiser, liga a mensagem diária de aniversário com horário e texto próprios. O número conectado precisa participar do grupo.
+
+- A mensagem de aniversário sai uma vez por dia, só quando há aniversariante ativo, em até cinco minutos depois do horário.
+- Se o WhatsApp recusar, o sistema tenta de novo. Se não houver resposta, não repete, para não mandar em dobro.
+- Sem essas variáveis, os botões copiam o texto ou abrem o WhatsApp para a pessoa escolher a conversa.
 
 ## Uso
 

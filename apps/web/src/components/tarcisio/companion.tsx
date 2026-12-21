@@ -11,8 +11,9 @@ const FRAMES = ['idle', 'blink', 'wave', 'happy', 'worried'] as const
 type FrameName = (typeof FRAMES)[number]
 const SPRITE_WIDTH = 54
 const SPRITE_HEIGHT = 90
-/** Onde termina o menu lateral no computador (288 px + margens), em px a partir da esquerda. */
-const RAIL_EDGE = 312
+/** Largura do menu lateral no computador e altura do rodapé dele, em px (veja shell.tsx). */
+const RAIL_WIDTH = 248
+const RAIL_FOOTER = 76
 
 const sayings = [
   'Olá! Eu sou São Tarcísio, padroeiro dos coroinhas.',
@@ -71,15 +72,19 @@ export function TarcisioCompanion() {
   const width = SPRITE_WIDTH * pixel
   const height = SPRITE_HEIGHT * pixel
 
-  // No computador o menu lateral fica por cima (z-40), então ele só anda pela área do conteúdo.
   const clamp = useCallback(
     (x: number, y: number) => ({
-      x: Math.min(Math.max(window.innerWidth >= 1024 ? RAIL_EDGE : 8, x), window.innerWidth - width - 8),
+      x: Math.min(Math.max(8, x), window.innerWidth - width - 8),
       y: Math.min(Math.max(8, y), window.innerHeight - height - 8),
     }),
     [width, height],
   )
-  const fallback = useCallback(() => clamp(12, window.innerHeight - height - 12), [clamp, height])
+  // Lugar de partida: em pé sobre o rodapé do menu, onde não cobre nada. Se a janela é baixa ou
+  // estreita demais para isso, vai para o canto inferior direito.
+  const fallback = useCallback(() => {
+    const fitsRail = window.innerWidth >= 1024 && window.innerHeight >= 920
+    return fitsRail ? clamp(RAIL_WIDTH - width - 14, window.innerHeight - RAIL_FOOTER - height) : clamp(window.innerWidth, window.innerHeight)
+  }, [clamp, width, height])
 
   const [position, setPosition] = useState(() => (prefs.x !== null && prefs.y !== null ? clamp(prefs.x, prefs.y) : fallback()))
   const positionRef = useRef(position)
@@ -95,12 +100,13 @@ export function TarcisioCompanion() {
   const modeTimer = useRef<number | undefined>(undefined)
 
   // Mantém dentro da tela quando a janela muda de tamanho.
+  const moved = prefs.x !== null
   useEffect(() => {
-    const keep = () => setPosition((current) => clamp(current.x, current.y))
+    const keep = () => setPosition((current) => (moved ? clamp(current.x, current.y) : fallback()))
     keep()
     window.addEventListener('resize', keep)
     return () => window.removeEventListener('resize', keep)
-  }, [clamp])
+  }, [clamp, fallback, moved])
 
   // Piscar de vez em quando.
   useEffect(() => {
@@ -204,15 +210,17 @@ export function TarcisioCompanion() {
   const frame: FrameName = mode === 'idle' ? (blink ? 'blink' : 'idle') : mode
   const onRight = position.x + width / 2 > window.innerWidth / 2
   const bubbleBelow = position.y < 140
+  // Embaixo, na área do conteúdo, ele sobe quando aparece uma barra de salvar (index.css).
+  const overBar = position.y + height > window.innerHeight - 76 && (window.innerWidth < 1024 || position.x > RAIL_WIDTH)
 
   return (
-    <div className="no-print fixed z-30 select-none" style={{ left: position.x, top: position.y, width, height }}>
+    <div data-over-bar={overBar && !dragging ? '' : undefined} className="no-print fixed z-30 transition-transform duration-200 ease-out select-none lg:z-40" style={{ left: position.x, top: position.y, width, height }}>
       {bubble ? (
         <div
           key={bubble.id}
           role="status"
           className={cn(
-            'absolute w-max max-w-[min(260px,calc(100vw-24px))] animate-bubble rounded-2xl border border-line bg-surface px-4 py-3 text-[14px] leading-snug text-ink shadow-md dark:border-line-strong',
+            'absolute w-max max-w-[min(260px,calc(100vw-24px))] animate-bubble rounded-tile border border-line-strong bg-surface px-4 py-3 text-[15px] leading-snug text-ink shadow-float',
             onRight ? 'right-0 origin-bottom-right' : 'left-0 origin-bottom-left',
             bubbleBelow ? 'top-full mt-2' : 'bottom-full mb-2',
           )}
@@ -220,13 +228,13 @@ export function TarcisioCompanion() {
           <p className="pr-5">{bubble.text}</p>
           <button
             onClick={() => setBubble(null)}
-            className="absolute top-1.5 right-1.5 grid size-6 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-ink"
+            className="absolute top-1.5 right-1.5 grid size-6 place-items-center rounded-mark text-muted hover:bg-surface-2 hover:text-ink"
             aria-label="Fechar mensagem"
           >
             <X className="size-3.5" />
           </button>
           {bubble.fromTap ? (
-            <button onClick={() => setTarcisioHidden(true)} className="mt-2 text-[12.5px] font-semibold text-accent-strong underline-offset-2 hover:underline">
+            <button onClick={() => setTarcisioHidden(true)} className="mt-2 text-sm font-semibold text-link underline-offset-2 hover:underline">
               Esconder São Tarcísio
             </button>
           ) : null}

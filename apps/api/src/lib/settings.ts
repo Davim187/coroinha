@@ -1,7 +1,7 @@
 import type { SettingsView } from '@coroinha/contracts'
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 
-export function loadSettings(prisma: PrismaClient) {
+export function loadSettings(prisma: PrismaClient | Prisma.TransactionClient) {
   return prisma.setting.findUniqueOrThrow({ where: { id: 'default' } })
 }
 

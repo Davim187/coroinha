@@ -17,6 +17,7 @@ import { dashboardRoutes } from './modules/dashboard/routes.js'
 import { formRoutes } from './modules/forms/routes.js'
 import { fundraisingRoutes } from './modules/fundraising/routes.js'
 import { meetingRoutes } from './modules/meetings/routes.js'
+import { messageRoutes } from './modules/messages/routes.js'
 import { raffleRoutes } from './modules/raffles/routes.js'
 import { reportRoutes } from './modules/reports/routes.js'
 import { settingsRoutes } from './modules/settings/routes.js'
@@ -92,6 +93,7 @@ export async function buildApp(options?: { logger?: boolean }) {
     raffleRoutes,
     fundraisingRoutes,
     meetingRoutes,
+    messageRoutes,
     formRoutes,
     dashboardRoutes,
     reportRoutes,

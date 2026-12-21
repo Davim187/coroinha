@@ -292,9 +292,9 @@ export function monthlyReportHtml(report: MonthlyAttendanceReport, parishName: s
   const list = (items: string[]) => items.map((item) => `<li>${item}</li>`).join('')
   return `<!doctype html>
 <html lang="pt-BR">
-<body style="font-family: Georgia, serif; color: #142033; line-height: 1.45;">
-  <h1 style="color:#0B1F3A;">${parishName}</h1>
-  <h2 style="color:#8C6E2F;">Relatório mensal de presença nas escalas — ${report.label}</h2>
+<body style="font-family: Georgia, serif; color: #13214A; line-height: 1.45;">
+  <h1 style="color:#1F479F;">${parishName}</h1>
+  <h2 style="color:#52628C;">Relatório mensal de presença nas escalas — ${report.label}</h2>
   <p>
     Celebrações: <strong>${report.summary.celebrations}</strong><br/>
     Publicadas/concluídas: <strong>${report.summary.publishedOrCompleted}</strong><br/>

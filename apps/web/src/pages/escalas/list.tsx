@@ -1,11 +1,13 @@
 import type { CelebrationSummary, Paginated } from '@coroinha/contracts'
 import { useQuery } from '@tanstack/react-query'
-import { Church, Plus } from 'lucide-react'
+import { Plus, Repeat, WandSparkles } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Can } from '@/components/access'
 import { List } from '@/components/data'
-import { DateTile } from '@/components/date-tile'
 import { PageHeader, Toolbar } from '@/components/layout'
+import { ChaliceIcon } from '@/components/liturgical-icons'
+import { CelebrationDate } from '@/components/liturgy'
 import { Pager } from '@/components/pager'
 import { SearchBox } from '@/components/search-box'
 import { EmptyState, QueryBoundary } from '@/components/states'
@@ -17,6 +19,8 @@ import { Segmented } from '@/components/ui/segmented'
 import { api, withQuery } from '@/lib/api'
 import { relativeDay } from '@/lib/format'
 import { useSearchState } from '@/lib/use-search-state'
+import { cn } from '@/lib/utils'
+import { FillDialog } from './fill-dialog'
 
 const PAGE_SIZE = 20
 
@@ -24,22 +28,24 @@ function Row({ item }: { item: CelebrationSummary }) {
   const missing = item.requiredRoles - item.filledRoles
   return (
     <li className="border-b border-line last:border-0">
-      <Link to={`/escalas/${item.id}`} className="flex items-center gap-4 px-4 py-3 transition-colors hover:bg-surface-2/70">
-        <DateTile date={item.date} muted={item.status === 'COMPLETED'} />
+      <Link to={`/escalas/${item.id}`} className="flex items-start gap-4 px-4 py-3 transition-colors hover:bg-surface-2 sm:items-center sm:px-5">
+        <CelebrationDate date={item.date} time={item.time} />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[15px] font-medium text-ink">{item.title}</p>
-          <p className="mt-0.5 truncate text-[13px] text-muted">
-            {item.time}
-            {item.location ? ` · ${item.location}` : ''} · {relativeDay(item.date)}
+          <p className="line-clamp-2 text-base leading-snug font-semibold text-ink">{item.title}</p>
+          <p className="truncate text-[15px] text-muted">
+            {relativeDay(item.date)}, às {item.time}
+            {item.location ? `, ${item.location}` : ''}
           </p>
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 sm:hidden">
+            <StatusBadge kind="scale" value={item.status} />
+            <span className={cn('tabular text-[15px]', missing > 0 ? 'text-warning' : 'text-success')}>{missing > 0 ? `Faltam ${missing} de ${item.requiredRoles}` : 'Completa'}</span>
+          </div>
         </div>
-        <div className="hidden w-36 sm:block">
-          <p className={`tabular text-right text-xs ${missing > 0 ? 'text-warning' : 'text-success'}`}>
-            {missing > 0 ? `faltam ${missing}` : 'completa'} · {item.filledRoles}/{item.requiredRoles}
-          </p>
-          <Progress className="mt-1.5" value={item.requiredRoles ? (item.filledRoles / item.requiredRoles) * 100 : 0} tone={missing > 0 ? 'accent' : 'success'} />
+        <div className="hidden w-32 sm:block">
+          <p className={cn('tabular text-[15px]', missing > 0 ? 'text-warning' : 'text-success')}>{missing > 0 ? `Faltam ${missing} de ${item.requiredRoles}` : 'Completa'}</p>
+          <Progress className="mt-1" value={item.requiredRoles ? (item.filledRoles / item.requiredRoles) * 100 : 0} tone={missing > 0 ? 'brand' : 'success'} />
         </div>
-        <div className="w-28 text-right">
+        <div className="hidden w-28 shrink-0 text-right sm:block">
           <StatusBadge kind="scale" value={item.status} />
         </div>
       </Link>
@@ -54,6 +60,7 @@ export function ScalesPage() {
     queryFn: () => api<Paginated<CelebrationSummary>>(withQuery('/api/celebrations', { ...values, page, pageSize: PAGE_SIZE })),
     placeholderData: (previous) => previous,
   })
+  const [fillOpen, setFillOpen] = useState(false)
   const filtered = Boolean(values.q || values.status || values.pending)
 
   return (
@@ -63,6 +70,16 @@ export function ScalesPage() {
         description="Cada celebração tem sua escala: monte as funções, publique e depois registre quem esteve presente."
         actions={
           <Can permission="scales.write">
+            <Button variant="outline" onClick={() => setFillOpen(true)}>
+              <WandSparkles />
+              Preencher vagas
+            </Button>
+            <Button variant="outline" asChild>
+              <Link to="/escalas/repetir">
+                <Repeat />
+                Repetir missas
+              </Link>
+            </Button>
             <Button asChild>
               <Link to="/escalas/nova">
                 <Plus />
@@ -84,7 +101,7 @@ export function ScalesPage() {
           ]}
         />
         <SearchBox value={values.q} onChange={(q) => set({ q })} placeholder="Buscar celebração" />
-        <Select className="sm:w-44" value={values.status} onChange={(event) => set({ status: event.target.value })} aria-label="Situação da escala">
+        <Select className="sm:w-52" value={values.status} onChange={(event) => set({ status: event.target.value })} aria-label="Situação da escala">
           <option value="">Todas as situações</option>
           <option value="DRAFT">Em preparação</option>
           <option value="PUBLISHED">Publicadas</option>
@@ -100,7 +117,7 @@ export function ScalesPage() {
             <EmptyState compact title="Nenhuma celebração com esses filtros" action={<Button variant="outline" onClick={() => set({ q: '', status: '', pending: '' })}>Limpar filtros</Button>} />
           ) : (
             <EmptyState
-              icon={Church}
+              icon={ChaliceIcon}
               title={values.when === 'past' ? 'Nenhuma celebração realizada ainda' : 'Nenhuma celebração marcada'}
               description="Crie a celebração e a escala nasce com as oito funções, pronta para preencher."
               action={
@@ -121,6 +138,7 @@ export function ScalesPage() {
         </List>
         <Pager page={page} pageSize={PAGE_SIZE} total={query.data?.total ?? 0} onPage={(next) => set({ page: next })} />
       </QueryBoundary>
+      <FillDialog open={fillOpen} onOpenChange={setFillOpen} />
     </div>
   )
 }

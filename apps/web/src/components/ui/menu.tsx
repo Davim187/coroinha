@@ -12,7 +12,7 @@ export function DropdownContent({ children, align = 'end', side, className }: { 
         align={align}
         side={side}
         sideOffset={6}
-        className={cn('z-50 min-w-52 origin-(--radix-dropdown-menu-content-transform-origin) animate-menu rounded-2xl border border-line bg-surface p-1.5 shadow-md', className)}
+        className={cn('z-50 min-w-52 origin-(--radix-dropdown-menu-content-transform-origin) animate-menu rounded-tile border border-line bg-surface p-1.5 shadow-float', className)}
       >
         {children}
       </Menu.Content>
@@ -41,7 +41,7 @@ export function DropdownItem({
       disabled={disabled}
       onSelect={onSelect}
       className={cn(
-        'flex h-10 cursor-pointer items-center gap-2.5 rounded-xl px-3 text-[14.5px] outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-surface-2 [&_svg]:size-4 [&_svg]:text-muted',
+        'flex h-10 cursor-pointer items-center gap-2.5 rounded-mark px-3 text-[15px] outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-surface-2 [&_svg]:size-4 [&_svg]:text-muted',
         danger ? 'text-danger data-highlighted:bg-danger-soft [&_svg]:text-danger' : 'text-ink',
       )}
     >
@@ -51,7 +51,7 @@ export function DropdownItem({
 }
 
 export function DropdownLabel({ children }: { children: ReactNode }) {
-  return <Menu.Label className="px-3 pt-2 pb-1 eyebrow">{children}</Menu.Label>
+  return <Menu.Label className="px-3 pt-2 pb-1 text-[13px] font-semibold text-muted">{children}</Menu.Label>
 }
 
 export function DropdownSeparator() {

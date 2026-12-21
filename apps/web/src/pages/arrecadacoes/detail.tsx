@@ -11,7 +11,7 @@ import { toast } from 'sonner'
 import { useCan } from '@/components/access'
 import { ConfirmDialog, useConfirm } from '@/components/confirm'
 import { CoroinhaPicker, type PickedCoroinha } from '@/components/coroinha-picker'
-import { List, ListRow, MetaItem, Stat, Table, Td, Th } from '@/components/data'
+import { List, ListRow, MetaItem, Figures, Table, Td, Th } from '@/components/data'
 import { Field } from '@/components/form'
 import { PageHeader } from '@/components/layout'
 import { DetailSkeleton, EmptyState, QueryBoundary } from '@/components/states'
@@ -135,12 +135,15 @@ function Detail({ campaign }: { campaign: FundraisingDetail }) {
         }
       />
 
-      <div className="mb-6 grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <Stat label="Saldo" value={formatMoney(totals.balance)} tone={totals.balance.startsWith('-') ? 'danger' : undefined} hint={totals.goalAmount ? `${formatPercent(totals.goalPercent ?? 0)} da meta de ${formatMoney(totals.goalAmount)}` : undefined} />
-        <Stat label="Entradas" value={formatMoney(totals.income)} tone="success" />
-        <Stat label="Saídas" value={formatMoney(totals.expense)} />
-        <Stat label="Participantes" value={totals.participantCount} hint="coroinhas envolvidos" />
-      </div>
+      <Figures
+        className="mb-6"
+        items={[
+          { label: 'Saldo', value: formatMoney(totals.balance), tone: totals.balance.startsWith('-') ? 'danger' : undefined, hint: totals.goalAmount ? `${formatPercent(totals.goalPercent ?? 0)} da meta de ${formatMoney(totals.goalAmount)}` : undefined },
+          { label: 'Entradas', value: formatMoney(totals.income), tone: 'success' },
+          { label: 'Saídas', value: formatMoney(totals.expense) },
+          { label: 'Participantes', value: totals.participantCount, hint: 'coroinhas envolvidos' },
+        ]}
+      />
 
       <Tabs defaultValue="lancamentos">
         <TabsList className="mb-4">
@@ -177,7 +180,7 @@ function Detail({ campaign }: { campaign: FundraisingDetail }) {
                         {item.type === 'INCOME' ? <ArrowDownLeft className="size-4 shrink-0 text-success" /> : <ArrowUpRight className="size-4 shrink-0 text-danger" />}
                         {item.description}
                       </span>
-                      {revisionsByTransaction.get(item.id) ? <span className="mt-0.5 block pl-6 text-xs text-muted">corrigido {revisionsByTransaction.get(item.id)}×</span> : null}
+                      {revisionsByTransaction.get(item.id) ? <span className="mt-0.5 block pl-6 text-sm text-muted">corrigido {revisionsByTransaction.get(item.id)}×</span> : null}
                     </Td>
                     <Td className="hidden text-ink-2 md:table-cell">{item.coroinhaName ?? <span className="text-muted">—</span>}</Td>
                     <Td className="hidden text-ink-2 lg:table-cell">{item.recordedBy}</Td>
@@ -214,7 +217,7 @@ function Detail({ campaign }: { campaign: FundraisingDetail }) {
               {campaign.participants.map((item) => (
                 <ListRow
                   key={item.id}
-                  leading={<Avatar name={item.coroinhaName} className="size-8 text-xs" />}
+                  leading={<Avatar name={item.coroinhaName} className="size-8 text-sm" />}
                   title={<Link to={`/coroinhas/${item.coroinhaId}`} className="hover:underline">{item.coroinhaName}</Link>}
                   subtitle={item.note ?? undefined}
                   trailing={

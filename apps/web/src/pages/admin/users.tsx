@@ -79,10 +79,10 @@ function Users() {
               <tr key={user.id}>
                 <Td>
                   <span className="flex items-center gap-3">
-                    <Avatar name={user.name} className="size-8 text-xs" />
+                    <Avatar name={user.name} className="size-8 text-sm" />
                     <span className="min-w-0">
                       <span className="block truncate font-medium">{user.name}</span>
-                      <span className="block truncate text-xs text-muted">{user.email}</span>
+                      <span className="block truncate text-sm text-muted">{user.email}</span>
                     </span>
                   </span>
                 </Td>
@@ -213,12 +213,12 @@ function UserSheet({ state, onClose }: { state: { editing: UserView | null } | n
           </div>
 
           <div className="mt-2">
-            <p className="text-[13px] font-medium text-ink-2">Permissões</p>
-            <p className="mb-3 text-xs text-muted">{isAdmin ? 'O administrador tem acesso total.' : 'O perfil preenche um padrão; ajuste o que precisar.'}</p>
+            <p className="text-base font-semibold text-ink-2">Permissões</p>
+            <p className="mb-3 text-sm text-muted">{isAdmin ? 'O administrador tem acesso total.' : 'O perfil preenche um padrão; ajuste o que precisar.'}</p>
             <div className="grid grid-cols-1 gap-3">
               {groups.map((group) => (
-                <fieldset key={group.title} className="rounded-2xl border border-line px-4 pt-2 pb-4">
-                  <legend className="px-1 text-xs font-semibold text-ink-2">{group.title}</legend>
+                <fieldset key={group.title} className="rounded-tile border border-line px-4 pt-2 pb-4">
+                  <legend className="px-1 text-sm font-semibold text-ink-2">{group.title}</legend>
                   <div className="grid grid-cols-1 gap-2">
                     {group.permissions.map((permission) => (
                       <Checkbox
@@ -238,8 +238,8 @@ function UserSheet({ state, onClose }: { state: { editing: UserView | null } | n
           </div>
 
           {editing ? (
-            <div className="mt-2 rounded-2xl bg-surface-2 p-4">
-              <p className="flex items-center gap-2 text-[13px] font-medium text-ink-2">
+            <div className="mt-2 rounded-tile bg-surface-2 p-4">
+              <p className="flex items-center gap-2 text-base font-semibold text-ink-2">
                 <KeyRound className="size-4 text-muted" />
                 Redefinir senha
               </p>

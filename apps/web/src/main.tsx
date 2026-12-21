@@ -7,8 +7,8 @@ import { AppShell } from '@/components/shell'
 import { DetailSkeleton } from '@/components/states'
 import { AuthProvider, useAuth } from '@/features/auth'
 import { applyTheme, useTheme } from '@/lib/theme'
-import '@fontsource-variable/cinzel'
-import '@fontsource-variable/source-sans-3'
+import '@fontsource-variable/atkinson-hyperlegible-next'
+import '@fontsource/young-serif'
 import './index.css'
 
 applyTheme()
@@ -39,7 +39,7 @@ const home = () => import('@/pages/home')
 function Splash() {
   return (
     <div className="grid min-h-dvh place-items-center">
-      <div className="size-8 animate-spin rounded-full border-2 border-line border-t-accent" aria-label="Carregando" />
+      <div className="size-8 animate-spin rounded-full border-2 border-line border-t-brand" aria-label="Carregando" />
     </div>
   )
 }
@@ -71,6 +71,7 @@ const router = createBrowserRouter([
           { path: 'coroinhas/:id/editar', element: page(coroinhas, 'CoroinhaFormPage') },
           { path: 'escalas', element: page(escalas, 'ScalesPage') },
           { path: 'escalas/nova', element: page(escalas, 'CelebrationFormPage') },
+          { path: 'escalas/repetir', element: page(escalas, 'RecurringPage') },
           { path: 'escalas/:id', element: page(escalas, 'ScaleBuilderPage') },
           { path: 'escalas/:id/editar', element: page(escalas, 'CelebrationFormPage') },
           { path: 'escalas/:id/presenca', element: page(escalas, 'AttendancePage') },
@@ -103,7 +104,7 @@ const router = createBrowserRouter([
 
 function ThemedToaster() {
   const theme = useTheme()
-  return <Toaster position="bottom-right" theme={theme} closeButton toastOptions={{ className: '!font-sans' }} />
+  return <Toaster position="bottom-right" theme={theme} closeButton toastOptions={{ className: 'toast' }} />
 }
 
 createRoot(document.getElementById('root')!).render(

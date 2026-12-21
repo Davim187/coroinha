@@ -59,13 +59,13 @@ export function CoroinhaPicker({
           disabled={disabled}
           aria-invalid={invalid || undefined}
           className={cn(
-            'flex h-11 w-full items-center gap-2.5 rounded-full border border-transparent bg-surface-2 pr-10 pl-1.5 text-left text-[15px] outline-none transition hover:bg-surface-3/70 focus-visible:border-brand/45 focus-visible:bg-surface focus-visible:ring-4 focus-visible:ring-brand/10 disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-danger',
-            !value && 'pl-4 text-muted',
+            'flex h-11 w-full items-center gap-2.5 rounded-field border border-line-strong bg-surface pr-10 pl-1.5 text-left text-base outline-none transition-[border-color,box-shadow] hover:border-link/50 focus-visible:border-link focus-visible:ring-3 focus-visible:ring-link/20 disabled:cursor-not-allowed disabled:bg-surface-2 aria-invalid:border-danger',
+            !value && 'pl-3.5 text-muted',
           )}
         >
           {value ? (
             <>
-              <Avatar name={value.name} className="size-8 text-[11px]" />
+              <Avatar name={value.name} className="size-8 text-[13px]" />
               <span className="truncate text-ink">{value.name}</span>
             </>
           ) : (
@@ -76,13 +76,13 @@ export function CoroinhaPicker({
           <button
             type="button"
             onClick={() => onChange(null)}
-            className="absolute top-1/2 right-3 grid size-7 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-ink"
+            className="absolute top-1/2 right-2 grid size-8 -translate-y-1/2 place-items-center rounded-mark text-muted hover:bg-surface-2 hover:text-ink"
             aria-label={`Remover ${value.name}`}
           >
             <X className="size-3.5" />
           </button>
         ) : (
-          <ChevronsUpDown className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-muted" />
+          <ChevronsUpDown className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted" />
         )}
       </div>
       <PopoverContent className="p-0">
@@ -97,7 +97,7 @@ export function CoroinhaPicker({
             aria-expanded
             aria-controls={listId}
             aria-activedescendant={items[active] ? `${listId}-${items[active].id}` : undefined}
-            className="h-10 w-full bg-transparent text-sm text-ink outline-none placeholder:text-muted"
+            className="h-11 w-full bg-transparent text-base text-ink outline-none placeholder:text-muted"
             onKeyDown={(event) => {
               if (event.key === 'ArrowDown') {
                 event.preventDefault()
@@ -123,11 +123,11 @@ export function CoroinhaPicker({
               onMouseEnter={() => setActive(index)}
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => pick({ id: person.id, name: person.fullName })}
-              className={cn('flex cursor-pointer items-center gap-2.5 rounded-full px-2 py-1.5 text-[15px]', index === active && 'bg-surface-2')}
+              className={cn('flex cursor-pointer items-center gap-2.5 rounded-mark px-2 py-1.5 text-base', index === active && 'bg-surface-2')}
             >
-              <Avatar name={person.fullName} className="size-8 text-[11px]" />
+              <Avatar name={person.fullName} className="size-8 text-[13px]" />
               <span className="flex-1 truncate text-ink">{person.fullName}</span>
-              {value?.id === person.id ? <Check className="size-4 text-accent" /> : null}
+              {value?.id === person.id ? <Check className="size-4 text-link" /> : null}
             </li>
           ))}
           {items.length === 0 ? (

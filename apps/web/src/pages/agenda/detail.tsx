@@ -58,13 +58,13 @@ function Detail({ meeting }: { meeting: MeetingDetail }) {
     <div className="mx-auto max-w-5xl">
       <PageHeader
         back={{ to: '/agenda', label: 'Agenda' }}
-        eyebrow={<span className="first-letter:uppercase">{formatDateLong(meeting.date)}</span>}
+        date={formatDateLong(meeting.date)}
         title={meeting.title}
         meta={
           <>
             <StatusBadge kind="meeting" value={meeting.status} />
             <MetaItem icon={CalendarClock}>
-              {meeting.startTime}–{meeting.endTime} · {relativeDay(meeting.date)}
+              {meeting.startTime}–{meeting.endTime}, {relativeDay(meeting.date)}
             </MetaItem>
             {meeting.location ? <MetaItem icon={MapPin}>{meeting.location}</MetaItem> : null}
           </>
@@ -143,7 +143,7 @@ function Detail({ meeting }: { meeting: MeetingDetail }) {
           <Card>
             <CardHeader title="Responsável" />
             <div className="flex items-center gap-3 px-5 pb-5">
-              <Avatar name={meeting.organizer.name} className="size-8 text-xs" />
+              <Avatar name={meeting.organizer.name} className="size-8 text-sm" />
               <span className="text-sm text-ink">{meeting.organizer.name}</span>
             </div>
           </Card>

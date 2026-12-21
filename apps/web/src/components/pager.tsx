@@ -7,7 +7,7 @@ export function Pager({ page, total, pageSize, onPage }: { page: number; total: 
   const first = (page - 1) * pageSize + 1
   const last = Math.min(total, page * pageSize)
   return (
-    <nav className="mt-4 flex items-center justify-between text-[13px] text-muted" aria-label="Paginação">
+    <nav className="mt-4 flex items-center justify-between text-sm text-muted" aria-label="Paginação">
       <span className="tabular">
         {first}–{last} de {total}
       </span>

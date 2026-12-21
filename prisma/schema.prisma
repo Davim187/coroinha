@@ -460,5 +460,24 @@ model Setting {
   celebrationDurationMinutes Int      @default(90)
   balanceWindowDays          Int      @default(60)
   lastAttendanceReportMonth  String?
+  /// Grupo do WhatsApp que recebe as mensagens da pastoral.
+  whatsappGroupId            String?
+  whatsappGroupName          String?
+  birthdayEnabled            Boolean  @default(false)
+  birthdayTime               String   @default("08:00")
+  /// Texto com {nomes} e {paroquia}; vazio usa o texto padrão.
+  birthdayTemplate           String?
   updatedAt                  DateTime @updatedAt
+}
+
+/// Mensagem enviada ao grupo. A chave impede repetir um envio que só pode sair uma vez, como o aniversário do dia.
+model GroupMessage {
+  id        String   @id @default(cuid())
+  key       String?  @unique
+  kind      String
+  groupId   String
+  text      String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
 }

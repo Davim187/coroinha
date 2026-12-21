@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { LiturgicalPattern } from '@/components/liturgical-pattern'
 import { ParishMark } from '@/components/parish-mark'
 import { useBrand } from '@/lib/brand'
 import { api, ApiError } from '@/lib/api'
@@ -17,18 +18,21 @@ function Frame({ parishName, children }: { parishName?: string; children: React.
   const name = parishName ?? brand.data?.parishName
   return (
     <div className="min-h-dvh bg-bg">
-      <header className="border-b border-rail-line bg-rail px-4 pt-8 pb-16 text-center text-rail-ink sm:pt-10 sm:pb-20">
-        <ParishMark logo={brand.data?.parishLogo} name={name} size={72} className="shadow-[0_10px_22px_-12px_rgb(60_30_10/0.55)]" />
-        <p className="mx-auto mt-3 max-w-md font-display text-[16px] leading-snug">{name ?? 'Coroinhas'}</p>
+      <header className="bg-rail">
+        <LiturgicalPattern className="h-24 sm:h-32" size={64} />
+        <div className="mx-auto flex max-w-2xl items-end gap-4 px-4 pb-6">
+          <ParishMark logo={brand.data?.parishLogo} name={name} size={72} className="-mt-8" />
+          <p className="pt-3 font-display text-[19px] leading-snug text-white">{name ?? 'Coroinhas'}</p>
+        </div>
       </header>
-      <div className="mx-auto -mt-10 max-w-2xl px-4 pb-12 sm:-mt-12">{children}</div>
+      <div className="mx-auto max-w-2xl px-4 py-6 pb-12">{children}</div>
     </div>
   )
 }
 
 function Message({ icon: Icon, tone, title, text }: { icon: typeof CircleCheck; tone: 'success' | 'danger'; title: string; text: string }) {
   return (
-    <div className="rounded-card border border-line/70 bg-surface px-6 py-14 text-center shadow-md dark:border-line">
+    <div className="panel px-6 py-14 text-center ">
       <Icon className={tone === 'success' ? 'mx-auto size-9 text-success' : 'mx-auto size-9 text-danger'} strokeWidth={1.75} />
       <h1 className="mt-4 font-display text-[24px] text-ink">{title}</h1>
       <p className="mx-auto mt-2 max-w-md text-[15px] text-muted">{text}</p>
@@ -47,7 +51,7 @@ export function PublicFormPage() {
   if (query.isLoading) {
     return (
       <Frame>
-        <div className="space-y-4 rounded-card border border-line/70 bg-surface p-8 shadow-md dark:border-line" aria-busy="true" aria-label="Carregando">
+        <div className="space-y-4 panel p-8" aria-busy="true" aria-label="Carregando">
           <Skeleton className="h-8 w-2/3" />
           <Skeleton className="h-4 w-1/2" />
           <Skeleton className="mt-6 h-9 w-full" />
@@ -113,7 +117,7 @@ function Fill({ slug, form }: { slug: string; form: PublicFormView }) {
     <Frame parishName={form.parishName}>
       <form
         noValidate
-        className="rounded-card border border-line/70 bg-surface p-6 shadow-md sm:p-9 dark:border-line"
+        className="panel p-6 sm:p-9"
         onSubmit={(event) => {
           event.preventDefault()
           setFailure(null)
@@ -131,7 +135,7 @@ function Fill({ slug, form }: { slug: string; form: PublicFormView }) {
         <h1 className="font-display text-[26px] leading-tight text-ink sm:text-[30px]">{form.title}</h1>
         {form.description ? <p className="mt-2 text-[15px] whitespace-pre-line text-muted">{form.description}</p> : null}
         {form.fields.some((field) => field.required) ? (
-          <p className="mt-4 text-xs text-muted">
+          <p className="mt-4 text-sm text-muted">
             <span className="text-danger">*</span> resposta obrigatória
           </p>
         ) : null}
@@ -143,7 +147,7 @@ function Fill({ slug, form }: { slug: string; form: PublicFormView }) {
           ))}
         </div>
         {failure ? (
-          <div role="alert" className="mt-6 rounded-2xl border border-danger/25 bg-danger-soft px-4 py-3 text-sm text-danger">
+          <div role="alert" className="mt-6 rounded-field bg-danger-soft px-4 py-3 text-sm text-danger">
             {failure}
           </div>
         ) : null}

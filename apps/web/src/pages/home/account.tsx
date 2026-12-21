@@ -1,6 +1,7 @@
 import { USER_ROLE_LABELS, PERMISSION_LABELS, type AuthUser } from '@coroinha/contracts'
 import { changePasswordSchema } from '@coroinha/validators'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { Check } from 'lucide-react'
 import type { Resolver } from 'react-hook-form'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -28,7 +29,7 @@ export function AccountPage() {
       <PageHeader title="Minha conta" description="Seu perfil de acesso é definido por um administrador. Aqui você troca a sua senha." />
       <div className="grid grid-cols-1 gap-5">
         <Card className="flex items-center gap-4 p-5">
-          <Avatar name={user.name} className="size-14 rounded-2xl text-lg" />
+          <Avatar name={user.name} className="size-14 rounded-tile text-lg" />
           <div className="min-w-0">
             <p className="truncate text-lg font-semibold text-ink">{user.name}</p>
             <p className="truncate text-sm text-muted">{user.email}</p>
@@ -74,7 +75,7 @@ export function AccountPage() {
           <ul className="grid grid-cols-1 gap-x-6 gap-y-2 px-5 pb-5 text-sm text-ink-2 sm:grid-cols-2">
             {user.permissions.map((permission) => (
               <li key={permission} className="flex items-start gap-2">
-                <span className="mt-[7px] size-1.5 shrink-0 rounded-full bg-accent" />
+                <Check className="mt-0.5 size-4 shrink-0 text-link" strokeWidth={2.25} />
                 {PERMISSION_LABELS[permission]}
               </li>
             ))}

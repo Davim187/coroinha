@@ -33,8 +33,8 @@ export function MeetingAttendancePage() {
     <div>
       <PageHeader
         back={{ to: `/agenda/${id}`, label: 'Voltar à reunião' }}
-        eyebrow={query.data ? <span className="first-letter:uppercase">{formatDateLong(query.data.date)}</span> : 'Presença'}
-        title={query.data ? `Presença · ${query.data.title}` : 'Presença'}
+        date={query.data ? formatDateLong(query.data.date) : undefined}
+        title={query.data ? `Presença: ${query.data.title}` : 'Presença'}
         description="Todos os coroinhas ativos aparecem aqui. Marque a situação de cada um."
       />
       <QueryBoundary
