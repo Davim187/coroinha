@@ -1,7 +1,8 @@
-import type { FormAnswer, FormDetail, FormResponseView, Paginated } from '@coroinha/contracts'
+import { coroinhaFormMap, type CoroinhaFromResponse, type FormAnswer, type FormDetail, type FormResponseView, type Paginated } from '@coroinha/contracts'
 import { useQuery } from '@tanstack/react-query'
-import { ExternalLink, FileSpreadsheet, Inbox, Link2, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { ExternalLink, FileSpreadsheet, Inbox, Link2, MoreHorizontal, Pencil, Trash2, UserCheck, UserPlus } from 'lucide-react'
+import { useMemo, useState, type MouseEvent } from 'react'
+import { toast } from 'sonner'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useCan } from '@/components/access'
 import { ConfirmDialog, useConfirm } from '@/components/confirm'
@@ -17,6 +18,7 @@ import { DropdownContent, DropdownItem, DropdownMenu, DropdownSeparator, Dropdow
 import { api, downloadFile, withQuery } from '@/lib/api'
 import { formatDate, formatDateTime } from '@/lib/format'
 import { json, useAction } from '@/lib/mutation'
+import { tarcisioReact } from '@/lib/tarcisio'
 import { useSearchState } from '@/lib/use-search-state'
 import { copyFormLink, publicFormUrl } from './list'
 
@@ -41,10 +43,19 @@ function display(field: FormDetail['fields'][number] | undefined, value: FormAns
   return value
 }
 
+function registeredMessage(result: CoroinhaFromResponse) {
+  const name = result.coroinha.fullName
+  if (!result.created) return `${name} já tinha cadastro. A resposta foi ligada a esse cadastro.`
+  return result.chapelCreated ? `${name} agora está em Coroinhas. A capela “${result.chapelCreated}” foi criada.` : `${name} agora está em Coroinhas.`
+}
+
 function Detail({ form }: { form: FormDetail }) {
   const navigate = useNavigate()
   const can = useCan()
   const canWrite = can('forms.write')
+  // Só formulários de inscrição (com nome do coroinha) ganham o botão de cadastrar.
+  const coroinhaForm = useMemo(() => coroinhaFormMap(form.fields) !== null, [form.fields])
+  const canRegister = coroinhaForm && can('coroinhas.write')
   const { values, page, set } = useSearchState({ q: '' })
   const [selected, setSelected] = useState<FormResponseView | null>(null)
   const removeForm = useConfirm()
@@ -67,7 +78,49 @@ function Detail({ form }: { form: FormDetail }) {
     onSuccess: () => setSelected(null),
   })
 
+  const register = useAction(
+    (responseId: string) => api<CoroinhaFromResponse>(`/api/forms/${form.id}/responses/${responseId}/coroinha`, json('POST')),
+    {
+      invalidate: [['form-responses', form.id], ['coroinhas'], ['dashboard'], ['chapels']],
+      onSuccess: (result, responseId) => {
+        toast.success(registeredMessage(result), { action: { label: 'Abrir', onClick: () => navigate(`/coroinhas/${result.coroinha.id}`) } })
+        tarcisioReact('celebrate')
+        setSelected((current) => (current?.id === responseId ? { ...current, coroinha: result.coroinha } : current))
+      },
+    },
+  )
+
   const columns = form.fields.slice(0, TABLE_COLUMNS)
+
+  function registerAction(item: FormResponseView, place: 'row' | 'sheet') {
+    const stop = (event: MouseEvent) => event.stopPropagation()
+    if (item.coroinha) {
+      return (
+        <Button variant="ghost" size={place === 'row' ? 'sm' : 'default'} asChild>
+          <Link to={`/coroinhas/${item.coroinha.id}`} onClick={stop} aria-label={place === 'row' ? `Ver o cadastro de ${item.coroinha.fullName}` : undefined}>
+            <UserCheck />
+            Ver coroinha
+          </Link>
+        </Button>
+      )
+    }
+    if (!canRegister) return place === 'row' ? <span className="text-muted">—</span> : null
+    return (
+      <Button
+        variant={place === 'row' ? 'outline' : 'default'}
+        size={place === 'row' ? 'sm' : 'default'}
+        loading={register.isPending && register.variables === item.id}
+        disabled={register.isPending}
+        onClick={(event) => {
+          stop(event)
+          register.mutate(item.id)
+        }}
+      >
+        <UserPlus />
+        {place === 'row' ? 'Cadastrar' : 'Cadastrar como coroinha'}
+      </Button>
+    )
+  }
 
   return (
     <div>
@@ -165,6 +218,7 @@ function Detail({ form }: { form: FormDetail }) {
                   {field.label}
                 </Th>
               ))}
+              {coroinhaForm ? <Th className="w-0 max-sm:sticky max-sm:right-0 max-sm:shadow-[-1px_0_0_var(--line)]">Coroinha</Th> : null}
             </tr>
           </thead>
           <tbody>
@@ -180,6 +234,11 @@ function Detail({ form }: { form: FormDetail }) {
                     {display(field, item.answers[field.id])}
                   </Td>
                 ))}
+                {coroinhaForm ? (
+                  <Td className="w-0 py-2 whitespace-nowrap max-sm:sticky max-sm:right-0 max-sm:bg-surface max-sm:shadow-[-1px_0_0_var(--line)]">
+                    {registerAction(item, 'row')}
+                  </Td>
+                ) : null}
               </tr>
             ))}
           </tbody>
@@ -193,11 +252,16 @@ function Detail({ form }: { form: FormDetail }) {
             title="Resposta"
             description={`Enviada em ${formatDateTime(selected.createdAt)}${selected.submittedBy ? ` por ${selected.submittedBy}` : ''}`}
             footer={
-              canWrite ? (
-                <Button variant="danger-ghost" onClick={removeResponse.ask}>
-                  <Trash2 />
-                  Excluir resposta
-                </Button>
+              canWrite || (coroinhaForm && (selected.coroinha || canRegister)) ? (
+                <>
+                  {canWrite ? (
+                    <Button variant="danger-ghost" className="mr-auto" onClick={removeResponse.ask}>
+                      <Trash2 />
+                      Excluir resposta
+                    </Button>
+                  ) : null}
+                  {coroinhaForm ? registerAction(selected, 'sheet') : null}
+                </>
               ) : undefined
             }
           >

@@ -9,6 +9,7 @@ import { ApiError, invalid, notFound } from '../../lib/errors.js'
 import { csv, paginate, parse, sendCsv } from '../../lib/http.js'
 import { guard } from '../../lib/route.js'
 import { loadSettings } from '../../lib/settings.js'
+import { coroinhaFromResponse } from './coroinha.js'
 
 type Id = { id: string }
 type ResponseId = { id: string; responseId: string }
@@ -87,12 +88,18 @@ function formData(body: FormBody) {
   }
 }
 
-function presentResponse(row: { id: string; createdAt: Date; answers: Prisma.JsonValue; submittedBy: { name: string } | null }): FormResponseView {
+const responseInclude = {
+  submittedBy: { select: { name: true } },
+  coroinha: { select: { id: true, fullName: true } },
+} satisfies Prisma.FormResponseInclude
+
+function presentResponse(row: Prisma.FormResponseGetPayload<{ include: typeof responseInclude }>): FormResponseView {
   return {
     id: row.id,
     createdAt: row.createdAt.toISOString(),
     submittedBy: row.submittedBy?.name ?? null,
     answers: (row.answers ?? {}) as FormAnswers,
+    coroinha: row.coroinha,
   }
 }
 
@@ -164,7 +171,7 @@ export async function formRoutes(app: FastifyInstance) {
       const form = await loadForm(prisma, params.id)
       const rows = await prisma.formResponse.findMany({
         where: { formId: form.id },
-        include: { submittedBy: { select: { name: true } } },
+        include: responseInclude,
         orderBy: { createdAt: 'desc' },
       })
       const items = rows.map(presentResponse)
@@ -186,6 +193,30 @@ export async function formRoutes(app: FastifyInstance) {
         return sendCsv(reply, `respostas-${form.slug}.csv`, content)
       }
       return paginate(filtered, input)
+    }),
+  )
+
+  app.post(
+    '/api/forms/:id/responses/:responseId/coroinha',
+    guard<ResponseId>(['forms.read', 'coroinhas.write'], async ({ auth, prisma, params, audit }) => {
+      const form = await loadForm(prisma, params.id)
+      const result = await coroinhaFromResponse(prisma, {
+        formId: form.id,
+        responseId: params.responseId,
+        fields: fieldsOf(form),
+        formTitle: form.title,
+        canCreateChapel: auth.role === 'ADMIN',
+      })
+      if (result.chapelCreated) {
+        await audit({ action: 'chapel.create', entity: 'Chapel', metadata: { name: result.chapelCreated, formId: form.id, responseId: params.responseId } })
+      }
+      await audit({
+        action: result.created ? 'coroinha.create' : 'form.response.link',
+        entity: 'Coroinha',
+        entityId: result.coroinha.id,
+        metadata: { formId: form.id, responseId: params.responseId },
+      })
+      return result
     }),
   )
 

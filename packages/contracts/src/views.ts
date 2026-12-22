@@ -335,6 +335,17 @@ export type FormResponseView = {
   createdAt: string
   submittedBy: string | null
   answers: FormAnswers
+  /** Coroinha cadastrado a partir desta resposta. */
+  coroinha: { id: string; fullName: string } | null
+}
+
+/** Resultado do botão "Cadastrar" de uma resposta. */
+export type CoroinhaFromResponse = {
+  coroinha: { id: string; fullName: string }
+  /** false quando já existia um coroinha com o mesmo nome e nascimento: a resposta só foi ligada a ele. */
+  created: boolean
+  /** Nome da capela criada para este cadastro, quando a comunidade respondida ainda não existia. */
+  chapelCreated: string | null
 }
 
 /** O que a página pública recebe para montar o formulário. */

@@ -135,6 +135,7 @@ model Coroinha {
   contributions      FinancialTransaction[]
   raffleEntries      RaffleParticipant[]
   meetingAttendances MeetingAttendance[]
+  formResponses      FormResponse[]
 
   @@index([fullName])
   @@index([status, archivedAt])
@@ -442,17 +443,21 @@ model Form {
 
 /// Uma resposta enviada, com as respostas indexadas pelo id da pergunta.
 model FormResponse {
-  id            String   @id @default(cuid())
+  id            String    @id @default(cuid())
   formId        String
-  form          Form     @relation(fields: [formId], references: [id], onDelete: Cascade)
+  form          Form      @relation(fields: [formId], references: [id], onDelete: Cascade)
   answers       Json
   /// Usuário logado que enviou, quando houver.
   submittedById String?
-  submittedBy   User?    @relation(fields: [submittedById], references: [id], onDelete: SetNull)
+  submittedBy   User?     @relation(fields: [submittedById], references: [id], onDelete: SetNull)
+  /// Coroinha cadastrado a partir desta resposta, quando já foi feito.
+  coroinhaId    String?
+  coroinha      Coroinha? @relation(fields: [coroinhaId], references: [id], onDelete: SetNull)
   ip            String?
-  createdAt     DateTime @default(now())
+  createdAt     DateTime  @default(now())
 
   @@index([formId, createdAt])
+  @@index([coroinhaId])
 }
 
 model AuditLog {

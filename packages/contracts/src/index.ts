@@ -1,6 +1,7 @@
 export * from './community'
 export * from './dates'
 export * from './enums'
+export * from './form-coroinha'
 export * from './liturgy'
 export * from './messages'
 export * from './permissions'
