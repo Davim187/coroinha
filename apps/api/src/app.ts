@@ -12,6 +12,7 @@ import { ApiError } from './lib/errors.js'
 import { authRoutes } from './modules/auth/routes.js'
 import { authenticate } from './modules/auth/session.js'
 import { celebrationRoutes } from './modules/celebrations/routes.js'
+import { chapelRoutes } from './modules/chapels/routes.js'
 import { coroinhaRoutes } from './modules/coroinhas/routes.js'
 import { dashboardRoutes } from './modules/dashboard/routes.js'
 import { formRoutes } from './modules/forms/routes.js'
@@ -88,6 +89,7 @@ export async function buildApp(options?: { logger?: boolean }) {
     authRoutes,
     userRoutes,
     settingsRoutes,
+    chapelRoutes,
     coroinhaRoutes,
     celebrationRoutes,
     raffleRoutes,

@@ -25,7 +25,7 @@ Sistema web para a coordenação da pastoral de coroinhas. Reúne cadastro, esca
 8. Formulários, com página pública de resposta.
 9. Usuários, perfis e permissões.
 10. Relatórios, com escolha das colunas, em PDF, Excel ou CSV.
-11. Configurações, com identidade da paróquia, mensagens no WhatsApp e atividades.
+11. Configurações, com identidade da paróquia, capelas, mensagens no WhatsApp e atividades.
 
 ### Cor litúrgica
 
@@ -33,11 +33,17 @@ O sistema calcula o tempo e a cor de cada data (`packages/contracts/src/liturgy.
 
 ### Sugestão de nomes
 
-"Sugerir nomes" preenche as vagas de uma escala, e "Preencher vagas" faz isso em todas as escalas em preparação de um período. A ordem é: quem serviu menos na janela de equilíbrio, depois quem menos fez aquela função. Quem já está em outra celebração no mesmo horário fica de fora. Nada é publicado sozinho.
+"Sugerir nomes" preenche as vagas de uma escala, e "Preencher vagas" faz isso em todas as escalas em preparação de um período. A ordem é: quem serviu menos na janela de equilíbrio, depois quem menos fez aquela função. Quem já está em outra celebração no mesmo horário fica de fora. Só entram coroinhas da comunidade da celebração. Nada é publicado sozinho.
 
 ### Repetir missas
 
-Em Escalas, "Repetir missas" cria de uma vez as celebrações semanais de um período. As datas que já têm a mesma missa no mesmo horário são puladas.
+Em Escalas, "Repetir missas" cria de uma vez as celebrações semanais de um período. As datas que já têm a mesma missa no mesmo horário, na mesma comunidade, são puladas.
+
+### Matriz e capelas
+
+As capelas são cadastradas em Configurações > Capelas. Cada coroinha e cada celebração é da Matriz ou de uma capela. Quem é de capela aparece com a etiqueta dela. Coroinhas, escalas, o painel inicial e os relatórios de coroinhas, escalas e presenças podem ser filtrados por comunidade. Rifas, arrecadações e reuniões continuam sendo da pastoral inteira.
+
+A coordenação pode escalar alguém de outra comunidade escolhendo o nome direto na função; ele aparece com a etiqueta da comunidade dele. O aviso de quem serviu demais compara cada coroinha com os colegas da própria comunidade. Uma capela só pode ser excluída quando não tem mais coroinhas nem celebrações.
 
 ## Estrutura
 

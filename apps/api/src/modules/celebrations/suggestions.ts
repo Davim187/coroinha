@@ -2,6 +2,7 @@ import { LITURGICAL_ROLES, type FillResult, type LiturgicalRole, type RecurringR
 import type { FillScalesBody, RecurringCelebrationBody } from '@coroinha/validators'
 import type { PrismaClient } from '@prisma/client'
 import { asDate, clean, compareServing, dateOnly } from '../../domain/index.js'
+import { checkedChapel } from '../../lib/community.js'
 import { balanceContext, warningsFor } from './balance.js'
 import { enabledRoles, loadCelebration, type Db } from './service.js'
 
@@ -11,7 +12,8 @@ const ALTERNATIVES = 6
 const hasConflict = (warnings: { kind: string }[]) => warnings.some((warning) => warning.kind === 'conflict')
 
 /**
- * Propõe coroinhas para as funções vazias, equilibrando a quantidade e o rodízio de funções.
+ * Propõe coroinhas da mesma comunidade da celebração para as funções vazias, equilibrando a
+ * quantidade e o rodízio de funções. Chamar alguém de outra comunidade é escolha da coordenação.
  * `current` são os nomes que estão na tela e ainda não foram salvos; sem ele, vale a escala salva.
  */
 export async function suggest(
@@ -29,7 +31,7 @@ export async function suggest(
   for (const role of enabledRoles(celebration.enabledRoles)) {
     if (filled.has(role)) continue
     const ranked = context.active
-      .filter((person) => !used.has(person.id))
+      .filter((person) => person.chapelId === celebration.chapelId && !used.has(person.id))
       .map((person) => {
         const history = context.historyOf(person.id, role)
         const warnings = warningsFor(person.id, history.total + 1, celebration, context)
@@ -106,8 +108,10 @@ export async function createRecurring(prisma: PrismaClient, input: RecurringCele
   const dates = [...new Set(input.dates)].sort()
   return prisma.$transaction(
     async (tx) => {
+      const chapelId = (await checkedChapel(tx, input.chapelId)) ?? null
+      // A mesma missa no mesmo horário pode acontecer na Matriz e numa capela: só repete se for da mesma comunidade.
       const existing = await tx.celebration.findMany({
-        where: { title: { equals: title, mode: 'insensitive' }, time: input.time, date: { in: dates.map(asDate) } },
+        where: { title: { equals: title, mode: 'insensitive' }, time: input.time, chapelId, date: { in: dates.map(asDate) } },
         select: { date: true },
       })
       const taken = new Set(existing.map((item) => dateOnly(item.date)))
@@ -120,6 +124,7 @@ export async function createRecurring(prisma: PrismaClient, input: RecurringCele
             date: asDate(date),
             time: input.time,
             location: clean(input.location),
+            chapelId,
             notes: clean(input.notes),
             enabledRoles: [...LITURGICAL_ROLES],
           },

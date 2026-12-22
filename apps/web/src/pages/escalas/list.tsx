@@ -4,6 +4,7 @@ import { Plus, Repeat, WandSparkles } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Can } from '@/components/access'
+import { ChapelTag, CommunityFilter } from '@/components/community'
 import { List } from '@/components/data'
 import { PageHeader, Toolbar } from '@/components/layout'
 import { ChaliceIcon } from '@/components/liturgical-icons'
@@ -31,7 +32,10 @@ function Row({ item }: { item: CelebrationSummary }) {
       <Link to={`/escalas/${item.id}`} className="flex items-start gap-4 px-4 py-3 transition-colors hover:bg-surface-2 sm:items-center sm:px-5">
         <CelebrationDate date={item.date} time={item.time} />
         <div className="min-w-0 flex-1">
-          <p className="line-clamp-2 text-base leading-snug font-semibold text-ink">{item.title}</p>
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="line-clamp-2 text-base leading-snug font-semibold text-ink">{item.title}</span>
+            <ChapelTag chapel={item.chapel} />
+          </p>
           <p className="truncate text-[15px] text-muted">
             {relativeDay(item.date)}, às {item.time}
             {item.location ? `, ${item.location}` : ''}
@@ -54,14 +58,14 @@ function Row({ item }: { item: CelebrationSummary }) {
 }
 
 export function ScalesPage() {
-  const { values, page, set } = useSearchState({ q: '', when: 'upcoming', status: '', pending: '' })
+  const { values, page, set } = useSearchState({ q: '', when: 'upcoming', status: '', pending: '', community: '' })
   const query = useQuery({
     queryKey: ['celebrations', values, page],
     queryFn: () => api<Paginated<CelebrationSummary>>(withQuery('/api/celebrations', { ...values, page, pageSize: PAGE_SIZE })),
     placeholderData: (previous) => previous,
   })
   const [fillOpen, setFillOpen] = useState(false)
-  const filtered = Boolean(values.q || values.status || values.pending)
+  const filtered = Boolean(values.q || values.status || values.pending || values.community)
 
   return (
     <div>
@@ -107,6 +111,7 @@ export function ScalesPage() {
           <option value="PUBLISHED">Publicadas</option>
           <option value="COMPLETED">Concluídas</option>
         </Select>
+        <CommunityFilter value={values.community} onChange={(community) => set({ community })} />
         <Checkbox label="Só com funções vazias" checked={values.pending === '1'} onChange={(event) => set({ pending: event.target.checked ? '1' : '' })} className="sm:ml-1" />
       </Toolbar>
       <QueryBoundary
@@ -114,7 +119,7 @@ export function ScalesPage() {
         isEmpty={query.data?.items.length === 0}
         empty={
           filtered ? (
-            <EmptyState compact title="Nenhuma celebração com esses filtros" action={<Button variant="outline" onClick={() => set({ q: '', status: '', pending: '' })}>Limpar filtros</Button>} />
+            <EmptyState compact title="Nenhuma celebração com esses filtros" action={<Button variant="outline" onClick={() => set({ q: '', status: '', pending: '', community: '' })}>Limpar filtros</Button>} />
           ) : (
             <EmptyState
               icon={ChaliceIcon}

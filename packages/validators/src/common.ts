@@ -48,3 +48,12 @@ export const phoneSchema = z.preprocess(
 )
 
 export const optionalDate = z.preprocess(blankToNull, dateSchema.nullable().optional())
+
+/** Capela escolhida num formulário. Vazio ou null quer dizer Matriz. */
+export const chapelIdSchema = z.preprocess(blankToNull, z.string().trim().min(1).max(40).nullable().optional())
+
+export const chapelBodySchema = z.object({
+  name: z.string().trim().min(3, 'Informe o nome da capela.').max(80, 'Use no máximo 80 caracteres.'),
+})
+
+export type ChapelBody = z.infer<typeof chapelBodySchema>

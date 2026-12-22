@@ -5,12 +5,13 @@ import { ChaliceIcon } from '@/components/liturgical-icons'
 import { formatDate } from '@/lib/format'
 
 type Icon = ComponentType<{ className?: string; strokeWidth?: number }>
-export type Report = { key: string; title: string; description: string; permission: Permission; icon: Icon; period: boolean }
+/** `community`: o relatório pode ser filtrado por Matriz ou capela. */
+export type Report = { key: string; title: string; description: string; permission: Permission; icon: Icon; period: boolean; community?: boolean }
 
 export const reports: Report[] = [
-  { key: 'escalas', title: 'Escalas', description: 'Funções e nomes de cada celebração.', permission: 'scales.read', icon: ChaliceIcon, period: true },
-  { key: 'presencas', title: 'Presenças', description: 'Quem esteve em cada celebração.', permission: 'scales.read', icon: ClipboardList, period: true },
-  { key: 'coroinhas', title: 'Coroinhas', description: 'Cadastro completo, inclusive arquivados.', permission: 'coroinhas.read', icon: UsersRound, period: false },
+  { key: 'escalas', title: 'Escalas', description: 'Funções e nomes de cada celebração.', permission: 'scales.read', icon: ChaliceIcon, period: true, community: true },
+  { key: 'presencas', title: 'Presenças', description: 'Quem esteve em cada celebração.', permission: 'scales.read', icon: ClipboardList, period: true, community: true },
+  { key: 'coroinhas', title: 'Coroinhas', description: 'Cadastro completo, inclusive arquivados.', permission: 'coroinhas.read', icon: UsersRound, period: false, community: true },
   { key: 'rifas', title: 'Rifas', description: 'Campanhas, números vendidos e valores.', permission: 'raffles.read', icon: Ticket, period: false },
   { key: 'arrecadacoes', title: 'Arrecadações', description: 'Saldo e participantes por campanha.', permission: 'fundraising.read', icon: HandCoins, period: true },
   { key: 'reunioes', title: 'Reuniões', description: 'Agenda e situação das reuniões.', permission: 'meetings.read', icon: CalendarCheck, period: true },

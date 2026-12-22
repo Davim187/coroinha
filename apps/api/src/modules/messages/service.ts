@@ -10,6 +10,7 @@ import {
 } from '@coroinha/contracts'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { dateOnly, todayInBrazil } from '../../domain/index.js'
+import { chapelSelect } from '../../lib/community.js'
 import { conflict, invalid } from '../../lib/errors.js'
 import { loadSettings } from '../../lib/settings.js'
 import { sendToGroup, UncertainDelivery, whatsappConfigured } from '../../lib/whatsapp.js'
@@ -40,7 +41,7 @@ export async function loadBirthdays(prisma: PrismaClient, today = todayInBrazil(
     loadSettings(prisma),
     prisma.coroinha.findMany({
       where: { status: 'ACTIVE', archivedAt: null, birthDate: { not: null } },
-      select: { id: true, fullName: true, birthDate: true },
+      select: { id: true, fullName: true, birthDate: true, chapel: chapelSelect },
       orderBy: { fullName: 'asc' },
     }),
     prisma.groupMessage.findUnique({ where: { key: birthdayKey(today) } }),
@@ -54,7 +55,7 @@ export async function loadBirthdays(prisma: PrismaClient, today = todayInBrazil(
       const thisYear = birthdayIn(birthDate, year)
       const date = thisYear >= today ? thisYear : birthdayIn(birthDate, year + 1)
       if (date > limit) return []
-      return [{ coroinhaId: person.id, name: person.fullName, date, age: Number(date.slice(0, 4)) - Number(birthDate.slice(0, 4)) }]
+      return [{ coroinhaId: person.id, name: person.fullName, date, age: Number(date.slice(0, 4)) - Number(birthDate.slice(0, 4)), chapel: person.chapel }]
     })
     .sort((left, right) => left.date.localeCompare(right.date))
   const celebrating = list.filter((person) => person.date === today)

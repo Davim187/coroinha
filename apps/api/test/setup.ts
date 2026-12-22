@@ -27,6 +27,7 @@ beforeEach(async () => {
       "AuditLog",
       "Session",
       "Coroinha",
+      "Chapel",
       "User",
       "Setting"
     RESTART IDENTITY CASCADE

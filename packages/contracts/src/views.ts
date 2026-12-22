@@ -39,9 +39,19 @@ export type AuthUser = {
   permissions: Permission[]
 }
 
+/** Capela da paróquia. Onde ela aparece como null, a comunidade é a Matriz. */
+export type ChapelRef = { id: string; name: string }
+
+export type ChapelView = ChapelRef & {
+  /** Coroinhas em atividade (não arquivados) desta capela. */
+  coroinhas: number
+  celebrations: number
+}
+
 export type CoroinhaSummary = {
   id: string
   fullName: string
+  chapel: ChapelRef | null
   birthDate: string | null
   phone: string | null
   guardianName: string | null
@@ -56,6 +66,7 @@ export type ScaleAssignmentView = {
   role: LiturgicalRole
   coroinhaId: string
   coroinhaName: string
+  coroinhaChapel: ChapelRef | null
   overrideReason: string | null
   warnings: string[]
   attendance: AttendanceStatus | null
@@ -83,6 +94,7 @@ export type CelebrationSummary = {
   date: string
   time: string
   location: string | null
+  chapel: ChapelRef | null
   status: ScaleStatus
   requiredRoles: number
   filledRoles: number
@@ -133,6 +145,7 @@ export type CelebrationDetail = {
   date: string
   time: string
   location: string | null
+  chapel: ChapelRef | null
   notes: string | null
   status: ScaleStatus
   requiredRoles: number

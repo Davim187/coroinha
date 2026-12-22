@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Plus, UsersRound } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Can } from '@/components/access'
+import { ChapelTag, CommunityFilter } from '@/components/community'
 import { Table, Td, Th } from '@/components/data'
 import { PageHeader, Toolbar } from '@/components/layout'
 import { Pager } from '@/components/pager'
@@ -29,14 +30,15 @@ const PAGE_SIZE = 25
 
 export function CoroinhasPage() {
   const navigate = useNavigate()
-  const { values, page, set } = useSearchState({ q: '', view: 'current' })
+  const { values, page, set } = useSearchState({ q: '', view: 'current', community: '' })
   const view = (values.view in views ? values.view : 'current') as View
   const query = useQuery({
-    queryKey: ['coroinhas', values.q, view, page],
-    queryFn: () => api<Paginated<CoroinhaSummary>>(withQuery('/api/coroinhas', { q: values.q, ...views[view].params, page, pageSize: PAGE_SIZE })),
+    queryKey: ['coroinhas', values.q, view, values.community, page],
+    queryFn: () =>
+      api<Paginated<CoroinhaSummary>>(withQuery('/api/coroinhas', { q: values.q, ...views[view].params, community: values.community, page, pageSize: PAGE_SIZE })),
     placeholderData: (previous) => previous,
   })
-  const filtered = Boolean(values.q) || view !== 'current'
+  const filtered = Boolean(values.q || values.community) || view !== 'current'
 
   return (
     <div>
@@ -63,6 +65,7 @@ export function CoroinhasPage() {
           options={Object.entries(views).map(([value, item]) => ({ value: value as View, label: item.label }))}
           className="overflow-x-auto"
         />
+        <CommunityFilter value={values.community} onChange={(community) => set({ community })} />
         {query.data ? <span className="tabular text-sm text-muted sm:ml-auto">{query.data.total} no total</span> : null}
       </Toolbar>
       <QueryBoundary
@@ -70,7 +73,7 @@ export function CoroinhasPage() {
         isEmpty={query.data?.items.length === 0}
         empty={
           filtered ? (
-            <EmptyState compact title="Ninguém encontrado" description="Ajuste a busca ou troque a situação." action={<Button variant="outline" onClick={() => set({ q: '', view: 'current' })}>Limpar filtros</Button>} />
+            <EmptyState compact title="Ninguém encontrado" description="Ajuste a busca, a situação ou a comunidade." action={<Button variant="outline" onClick={() => set({ q: '', view: 'current', community: '' })}>Limpar filtros</Button>} />
           ) : (
             <EmptyState
               icon={UsersRound}
@@ -107,8 +110,11 @@ export function CoroinhasPage() {
               >
                 <Td>
                   <Link to={`/coroinhas/${person.id}`} className="flex items-center gap-3 font-medium text-ink outline-none" onClick={(event) => event.stopPropagation()}>
-                    <Avatar name={person.fullName} className="size-8 text-sm" />
-                    <span className="leading-snug">{person.fullName}</span>
+                    <Avatar name={person.fullName} className="size-8 shrink-0 text-sm" />
+                    <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                      <span className="leading-snug">{person.fullName}</span>
+                      <ChapelTag chapel={person.chapel} />
+                    </span>
                   </Link>
                 </Td>
                 <Td className="tabular hidden text-ink-2 md:table-cell">{person.birthDate ? `${ageFrom(person.birthDate)} anos` : <span className="text-muted">—</span>}</Td>

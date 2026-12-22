@@ -4,6 +4,7 @@ import { Check } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { RequirePermission } from '@/components/access'
+import { CommunityOptions, useChapels } from '@/components/community'
 import { Field, FormActions, FormSection } from '@/components/form'
 import { PageHeader } from '@/components/layout'
 import { CelebrationDate } from '@/components/liturgy'
@@ -92,12 +93,13 @@ function DatePreview({ dates, time, skipped, onToggle }: { dates: string[]; time
 function RecurringForm() {
   const navigate = useNavigate()
   const today = todayInput()
-  const [values, setValues] = useState({ title: '', time: '08:00', location: '', notes: '', from: today, to: shiftDate(today, 60), week: 'ALL' as MonthWeek, fill: true })
+  const [values, setValues] = useState({ title: '', time: '08:00', chapelId: '', location: '', notes: '', from: today, to: shiftDate(today, 60), week: 'ALL' as MonthWeek, fill: true })
   const [weekdays, setWeekdays] = useState<number[]>([0])
   const [skipped, setSkipped] = useState<Set<string>>(new Set())
   const [errors, setErrors] = useState<Record<string, string>>({})
   const dates = useMemo(() => recurringDates({ from: values.from, to: values.to, weekdays, week: values.week }), [values.from, values.to, values.week, weekdays])
   const chosen = dates.filter((date) => !skipped.has(date))
+  const chapels = useChapels()
   const set = <K extends keyof typeof values>(key: K, value: (typeof values)[K]) => setValues((current) => ({ ...current, [key]: value }))
 
   const create = useAction((body: object) => api<RecurringResult>('/api/celebrations/recurring', json('POST', body)), {
@@ -107,8 +109,8 @@ function RecurringForm() {
   })
 
   function submit() {
-    const { title, time, location, notes, fill } = values
-    const parsed = recurringCelebrationSchema.safeParse({ title, time, location, notes, fill, dates: chosen })
+    const { title, time, chapelId, location, notes, fill } = values
+    const parsed = recurringCelebrationSchema.safeParse({ title, time, chapelId, location, notes, fill, dates: chosen })
     if (parsed.success) {
       setErrors({})
       return create.mutate(parsed.data)
@@ -134,8 +136,15 @@ function RecurringForm() {
           <Field label="Horário" error={errors.time}>
             <Input type="time" value={values.time} onChange={(event) => set('time', event.target.value)} />
           </Field>
-          <Field label="Local" optional error={errors.location}>
-            <Input placeholder="Matriz, capela…" value={values.location} onChange={(event) => set('location', event.target.value)} />
+          {chapels.data?.length ? (
+            <Field label="Comunidade" hint="A sugestão de nomes usa quem é desta comunidade." error={errors.chapelId}>
+              <Select value={values.chapelId} onChange={(event) => set('chapelId', event.target.value)}>
+                <CommunityOptions chapels={chapels.data} />
+              </Select>
+            </Field>
+          ) : null}
+          <Field label="Local" optional error={errors.location} className={chapels.data?.length ? 'sm:col-span-2' : undefined}>
+            <Input placeholder="Salão paroquial, endereço…" value={values.location} onChange={(event) => set('location', event.target.value)} />
           </Field>
           <Field label="Observações" optional error={errors.notes} className="sm:col-span-2">
             <Textarea rows={2} className="min-h-20" placeholder="Aparecem em todas as escalas criadas." value={values.notes} onChange={(event) => set('notes', event.target.value)} />

@@ -73,19 +73,34 @@ function Review({ proposals, onApply, onClose }: { proposals: ScaleProposal[]; o
   )
 }
 
-export function SuggestionDialog({ proposals, onApply, onClose }: { proposals: ScaleProposal[] | null; onApply: (names: Map<LiturgicalRole, Choice>) => void; onClose: () => void }) {
+export function SuggestionDialog({
+  proposals,
+  community,
+  onApply,
+  onClose,
+}: {
+  proposals: ScaleProposal[] | null
+  /** Nome da comunidade da celebração, quando há capelas cadastradas. */
+  community?: string
+  onApply: (names: Map<LiturgicalRole, Choice>) => void
+  onClose: () => void
+}) {
   return (
     <Dialog open={proposals !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
         className="w-[min(620px,calc(100%-2rem))]"
         title="Sugestão para as vagas"
-        description="Primeiro quem serviu menos, depois quem menos fez cada função. A escala só muda quando você salvar."
+        description={`${community ? `Só entram coroinhas desta comunidade (${community}). ` : ''}Primeiro quem serviu menos, depois quem menos fez cada função. A escala só muda quando você salvar.`}
       >
         {proposals?.length ? (
           <Review proposals={proposals} onApply={onApply} onClose={onClose} />
         ) : (
           <>
-            <p className="mb-5 text-base text-muted">Não sobrou coroinha ativo disponível para as vagas. Cadastre mais coroinhas ou libere alguém de outra função.</p>
+            <p className="mb-5 text-base text-muted">
+              {community
+                ? `Não sobrou coroinha ativo desta comunidade (${community}) para as vagas. Para chamar alguém de outra comunidade, escolha o nome direto na função.`
+                : 'Não sobrou coroinha ativo disponível para as vagas. Cadastre mais coroinhas ou libere alguém de outra função.'}
+            </p>
             <div className="flex justify-end">
               <Button variant="outline" onClick={onClose}>
                 Fechar

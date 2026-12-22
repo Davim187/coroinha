@@ -3,14 +3,16 @@ import { useQuery } from '@tanstack/react-query'
 import { Plus, UsersRound } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Can, useCan } from '@/components/access'
+import { CommunityFilter } from '@/components/community'
 import { PageHeader } from '@/components/layout'
 import { YearRibbon } from '@/components/liturgy'
 import { EmptyState, QueryBoundary } from '@/components/states'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAuth } from '@/features/auth'
-import { api } from '@/lib/api'
+import { api, withQuery } from '@/lib/api'
 import { formatDateLong, todayInput } from '@/lib/format'
+import { useSearchState } from '@/lib/use-search-state'
 import { Attention } from './attention'
 import { Birthdays } from './birthdays'
 import { Charts } from './charts'
@@ -42,7 +44,13 @@ function DashboardSkeleton() {
 export function DashboardPage() {
   const { user } = useAuth()
   const can = useCan()
-  const query = useQuery({ queryKey: ['dashboard'], queryFn: () => api<DashboardData>('/api/dashboard') })
+  const { values, set } = useSearchState({ community: '' })
+  const community = values.community
+  const query = useQuery({
+    queryKey: ['dashboard', community],
+    queryFn: () => api<DashboardData>(withQuery('/api/dashboard', { community })),
+    placeholderData: (previous) => previous,
+  })
   const data = query.data
   const today = todayInput()
   const next = data?.upcomingCelebrations[0]
@@ -63,11 +71,14 @@ export function DashboardPage() {
           </Can>
         }
       />
-      <YearRibbon date={today} className="mb-6" />
+      <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:gap-8">
+        <YearRibbon date={today} className="min-w-0 flex-1" />
+        <CommunityFilter value={community} onChange={(next) => set({ community: next })} className="lg:w-64" />
+      </div>
 
       <QueryBoundary query={query} skeleton={<DashboardSkeleton />}>
         {data ? (
-          data.coroinhasActive === 0 && can('coroinhas.write') ? (
+          data.coroinhasActive === 0 && !community && can('coroinhas.write') ? (
             <EmptyState
               icon={UsersRound}
               title="Comece pelos coroinhas"
@@ -87,7 +98,7 @@ export function DashboardPage() {
                   {can('scales.read') ? <UpcomingCelebrations items={data.upcomingCelebrations} /> : null}
                 </div>
                 <div className="grid grid-cols-1 gap-5">
-                  <Today data={data} />
+                  <Today data={data} community={community} />
                   {can('coroinhas.read') ? <Birthdays /> : null}
                   <UpcomingMeetings items={data.upcomingMeetings} />
                 </div>

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ChartColumnBig, Download } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { RequirePermission, useCan } from '@/components/access'
+import { CommunityFilter, useChapels } from '@/components/community'
 import { Table, Td, Th } from '@/components/data'
 import { Field } from '@/components/form'
 import { PageHeader, SectionTitle } from '@/components/layout'
@@ -31,10 +32,12 @@ function Reports() {
   const [selected, setSelected] = useState(visible[0]?.key ?? '')
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
+  const [community, setCommunity] = useState('')
+  const hasChapels = Boolean(useChapels().data?.length)
   const [prefs, setPrefs] = useState(loadPrefs)
   const [downloading, setDownloading] = useState(false)
   const report = visible.find((item) => item.key === selected)
-  const params = report?.period ? { from, to } : {}
+  const params = { ...(report?.period ? { from, to } : {}), ...(report?.community && community ? { community } : {}) }
   const data = useQuery({
     queryKey: ['report', selected, params],
     queryFn: () => api<TableReport>(withQuery(`/api/reports/${selected}`, { ...params, format: 'json' })),
@@ -98,14 +101,24 @@ function Reports() {
           {report ? (
             <>
               <Card className="mb-4 grid grid-cols-1 gap-5 p-5">
-                {report.period ? (
+                {report.period || (report.community && hasChapels) ? (
                   <div className="flex flex-wrap items-end gap-3">
-                    <Field label="De" className="w-40">
-                      <Input type="date" value={from} onChange={(event) => setFrom(event.target.value)} />
-                    </Field>
-                    <Field label="Até" className="w-40">
-                      <Input type="date" value={to} onChange={(event) => setTo(event.target.value)} />
-                    </Field>
+                    {report.period ? (
+                      <>
+                        <Field label="De" className="w-40">
+                          <Input type="date" value={from} onChange={(event) => setFrom(event.target.value)} />
+                        </Field>
+                        <Field label="Até" className="w-40">
+                          <Input type="date" value={to} onChange={(event) => setTo(event.target.value)} />
+                        </Field>
+                      </>
+                    ) : null}
+                    {report.community && hasChapels ? (
+                      <div className="w-full sm:w-auto">
+                        <p className="mb-1.5 text-[15px] font-semibold text-ink">Comunidade</p>
+                        <CommunityFilter value={community} onChange={setCommunity} />
+                      </div>
+                    ) : null}
                   </div>
                 ) : null}
 

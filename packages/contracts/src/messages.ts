@@ -2,7 +2,7 @@ import { isoDate, weekdayOf } from './dates'
 import { ROLE_LABELS } from './enums'
 import { LITURGICAL_COLOR_LABELS, liturgyOf } from './liturgy'
 import { WEEKDAY_LABELS } from './recurrence'
-import type { CelebrationDetail } from './views'
+import type { CelebrationDetail, ChapelRef } from './views'
 
 export const DEFAULT_BIRTHDAY_TEMPLATE = [
   '🎂 Hoje é aniversário de *{nomes}*!',
@@ -34,7 +34,7 @@ export function birthdayIn(birthDate: string, year: number) {
 
 /** Texto da escala pronto para o WhatsApp, em que *asteriscos* viram negrito. */
 export function scaleMessage(
-  celebration: Pick<CelebrationDetail, 'title' | 'date' | 'time' | 'location' | 'notes' | 'roles' | 'assignments'>,
+  celebration: Pick<CelebrationDetail, 'title' | 'date' | 'time' | 'location' | 'chapel' | 'notes' | 'roles' | 'assignments'>,
   parishName: string,
 ) {
   const nameOf = new Map(celebration.assignments.map((item) => [item.role, item.coroinhaName]))
@@ -43,6 +43,7 @@ export function scaleMessage(
   return [
     `*${celebration.title}*`,
     `${WEEKDAY_LABELS[weekdayOf(celebration.date)]}, ${date}, às ${celebration.time}`,
+    celebration.chapel?.name ?? null,
     celebration.location,
     `Cor litúrgica: ${color}`,
     '',
@@ -78,7 +79,7 @@ export type MessageSettingsView = MessageStatus & {
 
 export type MessageConnection = { connected: boolean; reason: string | null; groups: WhatsappGroup[] }
 
-export type BirthdayPerson = { coroinhaId: string; name: string; date: string; age: number }
+export type BirthdayPerson = { coroinhaId: string; name: string; date: string; age: number; chapel: ChapelRef | null }
 
 export type BirthdaysView = {
   today: BirthdayPerson[]

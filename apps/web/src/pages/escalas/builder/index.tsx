@@ -1,10 +1,11 @@
-import { ROLE_GROUPS, type CelebrationDetail, type LiturgicalRole, type ScaleProposal } from '@coroinha/contracts'
+import { communityName, ROLE_GROUPS, type CelebrationDetail, type LiturgicalRole, type ScaleProposal } from '@coroinha/contracts'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarClock, ClipboardCheck, Lock, MapPin, MessageCircle, Send, TriangleAlert } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useBlocker, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useCan } from '@/components/access'
+import { ChapelTag, useChapels } from '@/components/community'
 import { ConfirmDialog, useConfirm } from '@/components/confirm'
 import { MetaItem } from '@/components/data'
 import { PageHeader } from '@/components/layout'
@@ -36,6 +37,7 @@ export function ScaleBuilderPage() {
 
 function Builder({ celebration }: { celebration: CelebrationDetail }) {
   const can = useCan()
+  const hasChapels = Boolean(useChapels().data?.length)
   const client = useQueryClient()
   const navigate = useNavigate()
   const canWrite = can('scales.write')
@@ -135,6 +137,7 @@ function Builder({ celebration }: { celebration: CelebrationDetail }) {
         meta={
           <>
             <StatusBadge kind="scale" value={celebration.status} />
+            <ChapelTag chapel={celebration.chapel} matriz={hasChapels} />
             <LiturgyTag date={celebration.date} time={celebration.time} />
             <span className="ml-1 flex flex-wrap gap-x-4 gap-y-1">
               <MetaItem icon={CalendarClock}>{celebration.time}</MetaItem>
@@ -213,6 +216,7 @@ function Builder({ celebration }: { celebration: CelebrationDetail }) {
                       repeated={Boolean(slot && repeated.has(slot.coroinhaId))}
                       canOverride={can('scales.override')}
                       disabled={!editable || (Boolean(assignment?.attendance) && !locked)}
+                      community={hasChapels ? celebration.chapel : undefined}
                       onChange={(value) => setSlot(role, value)}
                     />
                   )
@@ -243,11 +247,13 @@ function Builder({ celebration }: { celebration: CelebrationDetail }) {
 
       <SuggestionDialog
         proposals={proposals}
+        community={hasChapels ? communityName(celebration.chapel) : undefined}
         onClose={() => setProposals(null)}
         onApply={(names) => {
           setSlots((current) => {
             const next = { ...current }
-            for (const [role, person] of names) next[role] = { coroinhaId: person.coroinhaId, name: person.coroinhaName, overrideReason: '' }
+            // As sugestões são sempre da comunidade da celebração.
+            for (const [role, person] of names) next[role] = { coroinhaId: person.coroinhaId, name: person.coroinhaName, overrideReason: '', chapel: celebration.chapel }
             return next
           })
           setProposals(null)

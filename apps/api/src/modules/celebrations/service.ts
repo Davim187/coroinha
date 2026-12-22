@@ -9,6 +9,7 @@ import {
 } from '@coroinha/contracts'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { clean, dateOnly } from '../../domain/index.js'
+import { chapelSelect } from '../../lib/community.js'
 import { ApiError, conflict, invalid, locked, notFound } from '../../lib/errors.js'
 import { can } from '../../lib/route.js'
 import type { AuthContext } from '../../types.js'
@@ -17,10 +18,17 @@ import { balanceContext, warningsFor, type BalanceContext } from './balance.js'
 export type Db = PrismaClient | Prisma.TransactionClient
 
 export const celebrationInclude = {
+  chapel: chapelSelect,
   assignments: {
-    include: { coroinha: true, attendance: true },
+    include: { coroinha: { include: { chapel: chapelSelect } }, attendance: true },
     orderBy: { role: 'asc' as const },
   },
+} satisfies Prisma.CelebrationInclude
+
+/** O mínimo que uma lista de celebrações precisa para montar o resumo de cada uma. */
+export const summaryInclude = {
+  chapel: chapelSelect,
+  assignments: { select: { role: true } },
 } satisfies Prisma.CelebrationInclude
 
 export type CelebrationRecord = Prisma.CelebrationGetPayload<{ include: typeof celebrationInclude }>
@@ -50,6 +58,7 @@ function present(celebration: CelebrationRecord, context: BalanceContext): Celeb
       role: assignment.role,
       coroinhaId: assignment.coroinhaId,
       coroinhaName: assignment.coroinha.fullName,
+      coroinhaChapel: assignment.coroinha.chapel,
       overrideReason: assignment.overrideReason,
       warnings: warningsFor(assignment.coroinhaId, context.counts.get(assignment.coroinhaId) ?? 0, celebration, context),
       attendance: assignment.attendance?.status ?? null,
@@ -78,6 +87,7 @@ export function summaryOf(celebration: {
   date: Date
   time: string
   location: string | null
+  chapel: { id: string; name: string } | null
   status: ScaleStatus
   enabledRoles: LiturgicalRole[]
   assignments: { role: LiturgicalRole }[]
@@ -89,6 +99,7 @@ export function summaryOf(celebration: {
     date: dateOnly(celebration.date),
     time: celebration.time,
     location: celebration.location,
+    chapel: celebration.chapel,
     status: celebration.status,
     requiredRoles: enabled.size,
     filledRoles: celebration.assignments.filter((item) => enabled.has(item.role)).length,

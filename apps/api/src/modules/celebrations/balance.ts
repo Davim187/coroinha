@@ -17,7 +17,7 @@ export async function balanceContext(prisma: Db, celebration: CelebrationRecord)
     }),
     prisma.coroinha.findMany({
       where: { status: 'ACTIVE', archivedAt: null },
-      select: { id: true, fullName: true },
+      select: { id: true, fullName: true, chapelId: true },
       orderBy: { fullName: 'asc' },
     }),
     prisma.scaleAssignment.findMany({
@@ -40,7 +40,9 @@ export async function balanceContext(prisma: Db, celebration: CelebrationRecord)
     inRole: roleCounts.get(`${coroinhaId}:${role}`) ?? 0,
     lastServed: lastServed.get(coroinhaId) ?? null,
   })
-  return { duration: settings.celebrationDurationMinutes, counts, active, sameDay, historyOf }
+  // Quem serviu demais se mede entre os colegas da mesma comunidade (Matriz ou capela).
+  const communityOf = new Map(active.map((person) => [person.id, person.chapelId]))
+  return { duration: settings.celebrationDurationMinutes, counts, active, communityOf, sameDay, historyOf }
 }
 
 export function warningsFor(coroinhaId: string, projected: number, celebration: CelebrationRecord, context: BalanceContext) {
@@ -51,7 +53,12 @@ export function warningsFor(coroinhaId: string, projected: number, celebration: 
       warnings.push({ kind: 'conflict', message: `Conflito de horário com ${other.celebration.title} às ${other.celebration.time}.` })
     }
   }
-  const frequency = frequencyWarning(projected, [...context.counts.values()])
+  const community = context.communityOf.get(coroinhaId)
+  const group =
+    community === undefined
+      ? [...context.counts.values()]
+      : [...context.counts].filter(([id]) => context.communityOf.get(id) === community).map(([, count]) => count)
+  const frequency = frequencyWarning(projected, group)
   if (frequency) warnings.push({ kind: 'balance', message: frequency })
   return warnings
 }

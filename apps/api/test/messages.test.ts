@@ -93,14 +93,17 @@ describe('mensagens no grupo do WhatsApp', () => {
         title: 'Missa do Galo',
         date: '2026-12-24',
         time: '22:00',
-        location: 'Matriz',
+        location: 'Rua das Flores, 12',
+        chapel: { id: 'c1', name: 'Capela São José' },
         notes: null,
         roles: [{ role: 'CRUCIFERARIO', enabled: true }, { role: 'NAVETEIRO', enabled: true }, { role: 'OBJETOS', enabled: false }],
-        assignments: [{ id: '1', role: 'CRUCIFERARIO', coroinhaId: '1', coroinhaName: 'Ana Souza', overrideReason: null, warnings: [], attendance: null }],
+        assignments: [
+          { id: '1', role: 'CRUCIFERARIO', coroinhaId: '1', coroinhaName: 'Ana Souza', coroinhaChapel: null, overrideReason: null, warnings: [], attendance: null },
+        ],
       },
       'Paróquia Nossa Senhora das Graças',
     )
-    expect(text).toContain('24/12/2026, às 22:00')
+    expect(text).toContain('24/12/2026, às 22:00\nCapela São José\nRua das Flores, 12')
     expect(text).toContain('Cor litúrgica: branco')
     expect(text).toContain('Ana Souza')
     expect(text.match(/falta definir/g)).toHaveLength(1)

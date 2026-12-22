@@ -6,6 +6,7 @@ import {
   RAFFLE_STATUS_LABELS,
   ROLE_LABELS,
   SCALE_STATUS_LABELS,
+  communityName,
   liturgyOf,
   type Permission,
 } from '@coroinha/contracts'
@@ -13,6 +14,7 @@ import type { reportQuerySchema } from '@coroinha/validators'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { z } from 'zod'
 import { asDate, computeRaffle, dateOnly, dateOrNull, summarizeFundraising } from '../../domain/index.js'
+import { chapelSelect, communityWhere } from '../../lib/community.js'
 import type { XlsxKind } from '../../lib/xlsx.js'
 import { enabledRoles } from '../celebrations/service.js'
 
@@ -40,6 +42,7 @@ export const tables: Record<string, { permission: Permission; filename: string; 
     table: {
       columns: [
         { key: 'nome', label: 'Nome' },
+        { key: 'comunidade', label: 'Comunidade' },
         { key: 'nascimento', label: 'Nascimento', kind: 'date' },
         { key: 'telefone', label: 'Telefone' },
         { key: 'responsavel', label: 'Responsável' },
@@ -48,11 +51,12 @@ export const tables: Record<string, { permission: Permission; filename: string; 
         { key: 'entrada', label: 'Entrada', kind: 'date' },
       ],
       async build(prisma, query) {
-        const where: Prisma.CoroinhaWhereInput = {}
+        const where: Prisma.CoroinhaWhereInput = communityWhere(query.community)
         if (query.status === 'ACTIVE' || query.status === 'INACTIVE') where.status = query.status
-        const rows = await prisma.coroinha.findMany({ where, orderBy: { fullName: 'asc' } })
+        const rows = await prisma.coroinha.findMany({ where, include: { chapel: chapelSelect }, orderBy: { fullName: 'asc' } })
         return rows.map((row) => ({
           nome: row.fullName,
+          comunidade: communityName(row.chapel),
           nascimento: dateOrNull(row.birthDate),
           telefone: row.phone,
           responsavel: row.guardianName,
@@ -72,6 +76,7 @@ export const tables: Record<string, { permission: Permission; filename: string; 
         { key: 'celebracao', label: 'Celebração' },
         { key: 'data', label: 'Data', kind: 'date' },
         { key: 'horario', label: 'Horário' },
+        { key: 'comunidade', label: 'Comunidade' },
         { key: 'cor', label: 'Cor litúrgica' },
         { key: 'situacao', label: 'Situação' },
         { key: 'funcao', label: 'Função' },
@@ -79,8 +84,8 @@ export const tables: Record<string, { permission: Permission; filename: string; 
       ],
       async build(prisma, query) {
         const rows = await prisma.celebration.findMany({
-          where: { date: range(query) },
-          include: { assignments: { include: { coroinha: true } } },
+          where: { ...communityWhere(query.community), date: range(query) },
+          include: { chapel: chapelSelect, assignments: { include: { coroinha: true } } },
           orderBy: [{ date: 'asc' }, { time: 'asc' }],
         })
         return rows.flatMap((celebration) => {
@@ -88,6 +93,7 @@ export const tables: Record<string, { permission: Permission; filename: string; 
             celebracao: celebration.title,
             data: dateOnly(celebration.date),
             horario: celebration.time,
+            comunidade: communityName(celebration.chapel),
             cor: LITURGICAL_COLOR_LABELS[liturgyOf(dateOnly(celebration.date), celebration.time).color],
             situacao: SCALE_STATUS_LABELS[celebration.status],
           }
@@ -110,19 +116,21 @@ export const tables: Record<string, { permission: Permission; filename: string; 
       columns: [
         { key: 'data', label: 'Data', kind: 'date' },
         { key: 'celebracao', label: 'Celebração' },
+        { key: 'comunidade', label: 'Comunidade' },
         { key: 'coroinha', label: 'Coroinha' },
         { key: 'funcao', label: 'Função' },
         { key: 'presenca', label: 'Presença' },
       ],
       async build(prisma, query) {
         const rows = await prisma.attendance.findMany({
-          where: { assignment: { coroinhaId: query.coroinhaId, celebration: { date: range(query) } } },
-          include: { assignment: { include: { coroinha: true, celebration: true } } },
+          where: { assignment: { coroinhaId: query.coroinhaId, celebration: { ...communityWhere(query.community), date: range(query) } } },
+          include: { assignment: { include: { coroinha: true, celebration: { include: { chapel: chapelSelect } } } } },
           orderBy: { assignment: { celebration: { date: 'desc' } } },
         })
         return rows.map((row) => ({
           data: dateOnly(row.assignment.celebration.date),
           celebracao: row.assignment.celebration.title,
+          comunidade: communityName(row.assignment.celebration.chapel),
           coroinha: row.assignment.coroinha.fullName,
           funcao: ROLE_LABELS[row.assignment.role],
           presenca: ATTENDANCE_LABELS[row.status],

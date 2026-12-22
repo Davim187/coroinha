@@ -5,6 +5,7 @@ import {
   SCALE_STATUSES,
   type ScaleStatus,
   LITURGICAL_COLOR_LABELS,
+  communityName,
   liturgyOf,
 } from '@coroinha/contracts'
 import {
@@ -20,6 +21,7 @@ import {
 import type { Prisma } from '@prisma/client'
 import type { FastifyInstance } from 'fastify'
 import { asDate, clean, todayInBrazil } from '../../domain/index.js'
+import { checkedChapel, communityWhere } from '../../lib/community.js'
 import { conflict, invalid, locked } from '../../lib/errors.js'
 import { csv, paginate, paging, sendCsv, sendPdf } from '../../lib/http.js'
 import { formatDateBr, pdfHeading, renderPdf } from '../../lib/pdf.js'
@@ -31,6 +33,7 @@ import {
   getCelebration,
   loadCelebration,
   saveAssignments,
+  summaryInclude,
   summaryOf,
 } from './service.js'
 import { createRecurring, fillVacancies, suggest } from './suggestions.js'
@@ -47,7 +50,7 @@ export async function celebrationRoutes(app: FastifyInstance) {
     guard('scales.read', async ({ prisma, query }) => {
       const input = query(listQuerySchema)
       const today = asDate(todayInBrazil())
-      const where: Prisma.CelebrationWhereInput = {}
+      const where: Prisma.CelebrationWhereInput = communityWhere(input.community)
       const date: Prisma.DateTimeFilter = {}
       if (input.q) where.title = { contains: input.q, mode: 'insensitive' }
       if (input.from) date.gte = asDate(input.from)
@@ -63,7 +66,7 @@ export async function celebrationRoutes(app: FastifyInstance) {
       }
       const orderBy: Prisma.CelebrationOrderByWithRelationInput[] =
         input.when === 'past' ? [{ date: 'desc' }, { time: 'desc' }] : [{ date: 'asc' }, { time: 'asc' }]
-      const include = { assignments: { select: { role: true } } }
+      const include = summaryInclude
 
       if (input.pending === '1') {
         const rows = await prisma.celebration.findMany({ where, include, orderBy })
@@ -83,12 +86,14 @@ export async function celebrationRoutes(app: FastifyInstance) {
     '/api/celebrations',
     guard('scales.write', async ({ prisma, body, audit }) => {
       const input = body(celebrationBodySchema)
+      const chapelId = await checkedChapel(prisma, input.chapelId)
       const created = await prisma.celebration.create({
         data: {
           title: input.title.trim(),
           date: asDate(input.date),
           time: input.time,
           location: clean(input.location),
+          chapelId: chapelId ?? null,
           notes: clean(input.notes),
           enabledRoles: [...LITURGICAL_ROLES],
         },
@@ -129,6 +134,7 @@ export async function celebrationRoutes(app: FastifyInstance) {
       const input = body(celebrationBodySchema)
       const current = await loadCelebration(prisma, params.id)
       assertEditable(current.status)
+      const chapelId = await checkedChapel(prisma, input.chapelId)
       await prisma.celebration.update({
         where: { id: current.id },
         data: {
@@ -136,6 +142,7 @@ export async function celebrationRoutes(app: FastifyInstance) {
           date: asDate(input.date),
           time: input.time,
           location: clean(input.location),
+          chapelId,
           notes: clean(input.notes),
         },
       })
@@ -208,6 +215,7 @@ export async function celebrationRoutes(app: FastifyInstance) {
           date: asDate(input.date),
           time: input.time,
           location: source.location,
+          chapelId: source.chapelId,
           notes: source.notes,
           enabledRoles: source.enabledRoles,
           duplicatedFromId: source.id,
@@ -317,11 +325,12 @@ export async function celebrationRoutes(app: FastifyInstance) {
       const byRole = new Map(celebration.assignments.map((item) => [item.role, item.coroinhaName]))
       const liturgy = liturgyOf(celebration.date, celebration.time)
       const content = csv(
-        ['Celebração', 'Data', 'Horário', 'Local', 'Dia litúrgico', 'Cor litúrgica', 'Situação', 'Função', 'Coroinha'],
+        ['Celebração', 'Data', 'Horário', 'Comunidade', 'Local', 'Dia litúrgico', 'Cor litúrgica', 'Situação', 'Função', 'Coroinha'],
         enabledRoles(celebration.roles.filter((item) => item.enabled).map((item) => item.role)).map((role) => [
           celebration.title,
           celebration.date,
           celebration.time,
+          communityName(celebration.chapel),
           celebration.location,
           liturgy.title,
           LITURGICAL_COLOR_LABELS[liturgy.color],
@@ -347,6 +356,7 @@ export async function celebrationRoutes(app: FastifyInstance) {
         doc.moveDown(0.3)
         doc.font('Times-Roman').fontSize(12)
         doc.text(`Data: ${formatDateBr(celebration.date)}    Horário: ${celebration.time}`)
+        doc.text(`Comunidade: ${communityName(celebration.chapel)}`)
         if (celebration.location) doc.text(`Local: ${celebration.location}`)
         doc.text(`Dia litúrgico: ${liturgy.title}    Cor: ${LITURGICAL_COLOR_LABELS[liturgy.color]}`)
         doc.text(`Situação: ${SCALE_STATUS_LABELS[celebration.status]}`)

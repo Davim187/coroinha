@@ -5,14 +5,20 @@ import type { FastifyInstance } from 'fastify'
 import { asDateOrNull, clean, dateOnly, dateOrNull, money, todayInBrazil } from '../../domain/index.js'
 import Decimal from 'decimal.js'
 import { formatRanges } from '@coroinha/contracts'
+import { chapelSelect, checkedChapel, communityWhere } from '../../lib/community.js'
 import { conflict, invalid, notFound } from '../../lib/errors.js'
 import { paging } from '../../lib/http.js'
 import { guard } from '../../lib/route.js'
 
-function summary(row: Coroinha): CoroinhaSummary {
+type Row = Coroinha & { chapel: { id: string; name: string } | null }
+
+const withChapel = { chapel: chapelSelect } satisfies Prisma.CoroinhaInclude
+
+function summary(row: Row): CoroinhaSummary {
   return {
     id: row.id,
     fullName: row.fullName,
+    chapel: row.chapel,
     birthDate: dateOrNull(row.birthDate),
     phone: row.phone,
     guardianName: row.guardianName,
@@ -23,8 +29,9 @@ function summary(row: Coroinha): CoroinhaSummary {
   }
 }
 
-function dataFrom(body: CoroinhaBody) {
+function dataFrom(body: CoroinhaBody, chapelId: string | null | undefined) {
   return {
+    chapelId,
     fullName: body.fullName.trim(),
     birthDate: asDateOrNull(body.birthDate),
     phone: clean(body.phone),
@@ -37,7 +44,7 @@ function dataFrom(body: CoroinhaBody) {
 }
 
 async function load(prisma: PrismaClient, id: string) {
-  const row = await prisma.coroinha.findUnique({ where: { id } })
+  const row = await prisma.coroinha.findUnique({ where: { id }, include: withChapel })
   if (!row) throw notFound('Coroinha não encontrado.')
   return row
 }
@@ -64,7 +71,7 @@ export async function coroinhaRoutes(app: FastifyInstance) {
     '/api/coroinhas',
     guard('coroinhas.read', async ({ prisma, query }) => {
       const input = query(listQuerySchema)
-      const where: Prisma.CoroinhaWhereInput = {}
+      const where: Prisma.CoroinhaWhereInput = communityWhere(input.community)
       if (input.q) where.fullName = { contains: input.q, mode: 'insensitive' }
       if (input.status === 'ACTIVE' || input.status === 'INACTIVE') where.status = input.status
       if (input.archived === 'true') where.archivedAt = { not: null }
@@ -72,7 +79,7 @@ export async function coroinhaRoutes(app: FastifyInstance) {
       const { page, pageSize, skip, take } = paging(input)
       const [total, rows] = await Promise.all([
         prisma.coroinha.count({ where }),
-        prisma.coroinha.findMany({ where, orderBy: { fullName: 'asc' }, skip, take }),
+        prisma.coroinha.findMany({ where, include: withChapel, orderBy: { fullName: 'asc' }, skip, take }),
       ])
       return { items: rows.map(summary), page, pageSize, total }
     }),
@@ -84,7 +91,8 @@ export async function coroinhaRoutes(app: FastifyInstance) {
       const input = body(coroinhaBodySchema)
       assertBirthDate(input)
       await assertUnique(prisma, input.fullName, asDateOrNull(input.birthDate))
-      const created = await prisma.coroinha.create({ data: dataFrom(input) })
+      const chapelId = await checkedChapel(prisma, input.chapelId)
+      const created = await prisma.coroinha.create({ data: dataFrom(input, chapelId ?? null), include: withChapel })
       await audit({ action: 'coroinha.create', entity: 'Coroinha', entityId: created.id })
       return summary(created)
     }),
@@ -167,7 +175,8 @@ export async function coroinhaRoutes(app: FastifyInstance) {
       if (current.archivedAt) throw conflict('Restaure o cadastro antes de editá-lo.', 'ARCHIVED')
       assertBirthDate(input)
       await assertUnique(prisma, input.fullName, asDateOrNull(input.birthDate), current.id)
-      const updated = await prisma.coroinha.update({ where: { id: current.id }, data: dataFrom(input) })
+      const chapelId = await checkedChapel(prisma, input.chapelId)
+      const updated = await prisma.coroinha.update({ where: { id: current.id }, data: dataFrom(input, chapelId), include: withChapel })
       await audit({ action: 'coroinha.update', entity: 'Coroinha', entityId: updated.id })
       return summary(updated)
     }),
@@ -180,6 +189,7 @@ export async function coroinhaRoutes(app: FastifyInstance) {
       const updated = await prisma.coroinha.update({
         where: { id: current.id },
         data: { status: 'INACTIVE', archivedAt: new Date() },
+        include: withChapel,
       })
       await audit({ action: 'coroinha.archive', entity: 'Coroinha', entityId: updated.id })
       return summary(updated)
@@ -202,6 +212,7 @@ export async function coroinhaRoutes(app: FastifyInstance) {
       const updated = await prisma.coroinha.update({
         where: { id: current.id },
         data: { status: 'ACTIVE', archivedAt: null },
+        include: withChapel,
       })
       await audit({ action: 'coroinha.restore', entity: 'Coroinha', entityId: updated.id })
       return summary(updated)

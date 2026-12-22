@@ -27,6 +27,7 @@ export function NextCelebration({ item }: { item: CelebrationSummary }) {
         <h2 className="font-display text-[24px] leading-[1.15] sm:text-[28px]">{item.title}</h2>
         <p className="mt-2 max-w-[52ch] text-base text-field-muted">
           A próxima celebração é {relativeDay(item.date)}: {formatDateLong(item.date).replace(/ de \d{4}$/, '')}, às {item.time}
+          {item.chapel ? `, ${item.chapel.name}` : ''}
           {item.location ? `, ${item.location}` : ''}.
         </p>
         <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">

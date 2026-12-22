@@ -1,3 +1,4 @@
+export * from './community'
 export * from './dates'
 export * from './enums'
 export * from './liturgy'

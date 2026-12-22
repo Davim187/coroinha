@@ -1,5 +1,6 @@
 import type { CelebrationSummary, MeetingSummary } from '@coroinha/contracts'
 import { Link } from 'react-router-dom'
+import { ChapelTag } from '@/components/community'
 import { DateTile } from '@/components/date-tile'
 import { CelebrationDate } from '@/components/liturgy'
 import { StatusBadge } from '@/components/status'
@@ -30,7 +31,10 @@ export function UpcomingCelebrations({ items }: { items: CelebrationSummary[] })
                 <Link to={`/escalas/${item.id}`} className={row}>
                   <CelebrationDate date={item.date} time={item.time} />
                   <span className="min-w-0 flex-1">
-                    <span className="line-clamp-2 text-base leading-snug font-semibold text-ink">{item.title}</span>
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span className="line-clamp-2 text-base leading-snug font-semibold text-ink">{item.title}</span>
+                      <ChapelTag chapel={item.chapel} />
+                    </span>
                     <span className="block truncate text-[15px] text-muted">
                       {item.time}
                       {item.location ? `, ${item.location}` : ''}

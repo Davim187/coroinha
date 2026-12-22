@@ -4,6 +4,7 @@ import { Archive, ArchiveRestore, Cake, MoreHorizontal, Pencil, Phone, ShieldUse
 import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Can } from '@/components/access'
+import { ChapelTag, useChapels } from '@/components/community'
 import { ConfirmDialog, useConfirm } from '@/components/confirm'
 import { DescriptionList, List, ListRow, MetaItem, Figures } from '@/components/data'
 import { PageHeader } from '@/components/layout'
@@ -36,6 +37,7 @@ function History({ empty, children }: { empty: string; children: ReactNode[] }) 
 
 function Detail({ person }: { person: CoroinhaDetail }) {
   const archived = Boolean(person.archivedAt)
+  const chapels = useChapels()
   const confirm = useConfirm()
   const toggle = useAction(() => api(`/api/coroinhas/${person.id}/${archived ? 'restore' : 'archive'}`, json('POST')), {
     success: archived ? 'Cadastro restaurado.' : 'Cadastro arquivado. O histórico foi mantido.',
@@ -59,6 +61,7 @@ function Detail({ person }: { person: CoroinhaDetail }) {
         meta={
           <>
             {archived ? <Badge>Arquivado</Badge> : <StatusBadge kind="person" value={person.status} />}
+            <ChapelTag chapel={person.chapel} matriz={Boolean(chapels.data?.length)} />
             {person.birthDate ? <MetaItem icon={Cake}>{ageFrom(person.birthDate)} anos</MetaItem> : null}
             {person.joinedAt ? <MetaItem icon={ShieldUser}>Na pastoral desde {formatDate(person.joinedAt)}</MetaItem> : null}
           </>

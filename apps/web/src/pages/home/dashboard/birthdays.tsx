@@ -4,6 +4,7 @@ import { Check, Copy, MessageCircle, Send } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useCan } from '@/components/access'
 import { ConfirmDialog, useConfirm } from '@/components/confirm'
+import { ChapelTag } from '@/components/community'
 import { DateTile } from '@/components/date-tile'
 import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
@@ -73,7 +74,10 @@ export function Birthdays() {
               <Link to={`/coroinhas/${person.coroinhaId}`} className="flex items-center gap-3.5 px-5 py-2 transition-colors hover:bg-surface-2">
                 <DateTile date={person.date} />
                 <span className="min-w-0">
-                  <span className="block truncate text-base font-semibold text-ink">{person.name}</span>
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span className="truncate text-base font-semibold text-ink">{person.name}</span>
+                    <ChapelTag chapel={person.chapel} className="shrink" />
+                  </span>
                   <span className="block text-[15px] text-muted">
                     Faz {person.age} anos {relativeDay(person.date)}
                   </span>

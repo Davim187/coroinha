@@ -1,12 +1,13 @@
 import { ATTENDANCE_STATUSES, LITURGICAL_ROLES, MAX_RECURRING } from '@coroinha/contracts'
 import { z } from 'zod'
-import { dateSchema, optionalText, timeSchema } from './common'
+import { chapelIdSchema, dateSchema, optionalText, timeSchema } from './common'
 
 export const celebrationBodySchema = z.object({
   title: z.string().trim().min(3, 'Informe o nome da celebração.').max(160),
   date: dateSchema,
   time: timeSchema,
   location: optionalText(160),
+  chapelId: chapelIdSchema,
   notes: optionalText(2000),
 })
 

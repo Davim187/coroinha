@@ -34,6 +34,7 @@ export function PrintScalePage() {
           <h1 className="font-display text-[34px] leading-tight">{data.title}</h1>
           <p className="mt-1.5 text-base text-[#33436f] first-letter:uppercase">
             {formatDateLong(data.date)}, às {data.time}
+            {data.chapel ? `, ${data.chapel.name}` : ''}
             {data.location ? `, ${data.location}` : ''}
           </p>
           <p className="mt-0.5 text-base text-[#33436f]">

@@ -6,6 +6,7 @@ import type { Resolver } from 'react-hook-form'
 import { useForm } from 'react-hook-form'
 import { useNavigate, useParams } from 'react-router-dom'
 import { RequirePermission } from '@/components/access'
+import { CommunityOptions, useChapels } from '@/components/community'
 import { Field, FormActions, FormSection } from '@/components/form'
 import { PageHeader } from '@/components/layout'
 import { DetailSkeleton } from '@/components/states'
@@ -24,6 +25,7 @@ type FormValues = {
   joinedAt: string
   notes: string
   status: 'ACTIVE' | 'INACTIVE'
+  chapelId: string
 }
 
 export function CoroinhaFormPage() {
@@ -54,15 +56,17 @@ function CoroinhaForm() {
           joinedAt: existing.data.joinedAt ?? '',
           notes: existing.data.notes ?? '',
           status: existing.data.status,
+          chapelId: existing.data.chapel?.id ?? '',
         }
       : undefined,
-    defaultValues: { fullName: '', birthDate: '', phone: '', guardianName: '', guardianPhone: '', joinedAt: todayInput(), notes: '', status: 'ACTIVE' },
+    defaultValues: { fullName: '', birthDate: '', phone: '', guardianName: '', guardianPhone: '', joinedAt: todayInput(), notes: '', status: 'ACTIVE', chapelId: '' },
   })
+  const chapels = useChapels()
   const save = useAction(
     (values: FormValues) => api<CoroinhaSummary>(id ? `/api/coroinhas/${id}` : '/api/coroinhas', json(id ? 'PATCH' : 'POST', values)),
     {
       success: id ? 'Cadastro atualizado.' : 'Coroinha cadastrado.',
-      invalidate: [['coroinhas'], ['coroinha', id], ['dashboard']],
+      invalidate: [['coroinhas'], ['coroinha', id], ['dashboard'], ['chapels']],
       onSuccess: (person) => navigate(`/coroinhas/${person.id}`, { replace: true }),
     },
   )
@@ -97,6 +101,13 @@ function CoroinhaForm() {
           </Field>
         </FormSection>
         <FormSection title="Na pastoral" description="Só coroinhas ativos entram nas escalas e nas sugestões.">
+          {chapels.data?.length ? (
+            <Field label="Comunidade" hint="A sugestão de escala usa quem é da mesma comunidade da missa." error={errors.chapelId?.message} className="sm:col-span-2">
+              <Select {...form.register('chapelId')}>
+                <CommunityOptions chapels={chapels.data} />
+              </Select>
+            </Field>
+          ) : null}
           <Field label="Data de entrada" optional error={errors.joinedAt?.message}>
             <Input type="date" {...form.register('joinedAt')} />
           </Field>

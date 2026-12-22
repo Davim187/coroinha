@@ -6,14 +6,16 @@ import { formatMoney } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 /** Números da pastoral em linhas, cada uma levando à lista que explica o número. */
-export function Today({ data }: { data: DashboardData }) {
+export function Today({ data, community }: { data: DashboardData; community: string }) {
   const can = useCan()
+  // As listas abrem já na comunidade escolhida no painel.
+  const scoped = (path: string) => (community ? `${path}${path.includes('?') ? '&' : '?'}community=${encodeURIComponent(community)}` : path)
   const rows: { to: string; label: string; value: string | number; pending?: boolean }[] = [
-    { to: '/coroinhas', label: 'Coroinhas ativos', value: data.coroinhasActive },
+    { to: scoped('/coroinhas?view=active'), label: 'Coroinhas ativos', value: data.coroinhasActive },
     ...(can('scales.read')
       ? [
-          { to: '/escalas?pending=1', label: 'Funções a preencher', value: data.pendingRoles, pending: data.pendingRoles > 0 },
-          { to: '/escalas?when=past', label: 'Presenças a registrar', value: data.attendancePending, pending: data.attendancePending > 0 },
+          { to: scoped('/escalas?pending=1'), label: 'Funções a preencher', value: data.pendingRoles, pending: data.pendingRoles > 0 },
+          { to: scoped('/escalas?when=past'), label: 'Presenças a registrar', value: data.attendancePending, pending: data.attendancePending > 0 },
         ]
       : []),
     ...(data.raffleReceived !== null ? [{ to: '/rifas?status=ACTIVE', label: 'Recebido nas rifas', value: formatMoney(data.raffleReceived) }] : []),

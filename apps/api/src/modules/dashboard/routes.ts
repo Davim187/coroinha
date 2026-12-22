@@ -1,17 +1,22 @@
 import type { DashboardData } from '@coroinha/contracts'
 import Decimal from 'decimal.js'
+import { dashboardQuerySchema } from '@coroinha/validators'
 import type { FastifyInstance } from 'fastify'
 import { addDays, asDate, dateOnly, money, summarizeFundraising, todayInBrazil } from '../../domain/index.js'
+import { communityWhere } from '../../lib/community.js'
 import { can, guard } from '../../lib/route.js'
 import { loadSettings } from '../../lib/settings.js'
-import { summaryOf } from '../celebrations/service.js'
+import { summaryInclude, summaryOf } from '../celebrations/service.js'
 
 const none = <T>(): Promise<T[]> => Promise.resolve([])
 
 export async function dashboardRoutes(app: FastifyInstance) {
   app.get(
     '/api/dashboard',
-    guard('authenticated', async ({ auth, prisma }) => {
+    guard('authenticated', async ({ auth, prisma, query }) => {
+      // Rifas, arrecadações e reuniões são da pastoral inteira; o filtro vale para coroinhas e escalas.
+      const community = communityWhere(query(dashboardQuerySchema).community)
+      const filtered = 'chapelId' in community
       const todayText = todayInBrazil()
       const today = asDate(todayText)
       const tomorrow = dateOnly(addDays(today, 1))
@@ -21,25 +26,27 @@ export async function dashboardRoutes(app: FastifyInstance) {
       const canFundraising = can(auth, 'fundraising.read')
       const canMeetings = can(auth, 'meetings.read')
       const attendanceWhere = {
+        ...community,
         date: { lte: today },
         status: { in: ['PUBLISHED' as const, 'COMPLETED' as const] },
         assignments: { some: { attendance: { is: null } } },
       }
 
-      const [coroinhasActive, upcoming, recent, attendanceQueue, raffles, fundraisings, meetings, participation] =
+      const [coroinhasActive, everyoneActive, upcoming, recent, attendanceQueue, raffles, fundraisings, meetings, participation] =
         await Promise.all([
-          prisma.coroinha.count({ where: { status: 'ACTIVE', archivedAt: null } }),
+          prisma.coroinha.count({ where: { ...community, status: 'ACTIVE', archivedAt: null } }),
+          filtered ? prisma.coroinha.count({ where: { status: 'ACTIVE', archivedAt: null } }) : null,
           canScales
             ? prisma.celebration.findMany({
-                where: { date: { gte: today } },
-                include: { assignments: { select: { role: true } } },
+                where: { ...community, date: { gte: today } },
+                include: summaryInclude,
                 orderBy: [{ date: 'asc' }, { time: 'asc' }],
                 take: 30,
               })
             : none<never>(),
           canScales
             ? prisma.celebration.findMany({
-                where: { date: { lte: today }, status: { in: ['PUBLISHED', 'COMPLETED'] } },
+                where: { ...community, date: { lte: today }, status: { in: ['PUBLISHED', 'COMPLETED'] } },
                 include: { assignments: { include: { attendance: true } } },
                 orderBy: { date: 'desc' },
                 take: 8,
@@ -48,7 +55,7 @@ export async function dashboardRoutes(app: FastifyInstance) {
           canScales
             ? prisma.celebration.findMany({
                 where: attendanceWhere,
-                include: { assignments: { select: { role: true } } },
+                include: summaryInclude,
                 orderBy: [{ date: 'desc' }, { time: 'desc' }],
                 take: 5,
               })
@@ -76,7 +83,10 @@ export async function dashboardRoutes(app: FastifyInstance) {
           canScales
             ? prisma.scaleAssignment.groupBy({
                 by: ['coroinhaId'],
-                where: { celebration: { date: { gte: addDays(today, -settings.balanceWindowDays) } } },
+                where: {
+                  ...(filtered ? { coroinha: community } : {}),
+                  celebration: { date: { gte: addDays(today, -settings.balanceWindowDays) } },
+                },
                 _count: { _all: true },
               })
             : none<never>(),
@@ -136,7 +146,7 @@ export async function dashboardRoutes(app: FastifyInstance) {
             status: meeting.status,
             soon: date === todayText || date === tomorrow,
             attendanceCounted: meeting._count.attendances,
-            attendanceTotal: coroinhasActive,
+            attendanceTotal: everyoneActive ?? coroinhasActive,
           }
         }),
         attendanceChart: recent

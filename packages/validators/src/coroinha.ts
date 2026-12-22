@@ -1,6 +1,6 @@
 import { COROINHA_STATUSES } from '@coroinha/contracts'
 import { z } from 'zod'
-import { blankToNull, dateSchema, optionalText, phoneSchema } from './common'
+import { blankToNull, chapelIdSchema, dateSchema, optionalText, phoneSchema } from './common'
 
 export const coroinhaBodySchema = z
   .object({
@@ -12,6 +12,7 @@ export const coroinhaBodySchema = z
     joinedAt: z.preprocess(blankToNull, dateSchema.nullable().optional()),
     notes: optionalText(2000),
     status: z.enum(COROINHA_STATUSES),
+    chapelId: chapelIdSchema,
   })
   .superRefine((value, context) => {
     if (value.joinedAt && value.birthDate && value.joinedAt < value.birthDate) {
